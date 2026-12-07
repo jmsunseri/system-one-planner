@@ -125,12 +125,13 @@ system-one-planner/
 │   ├── respond.py              # synthetic chat.completions response
 │   ├── gate.py                 # tool_execution refusal + per-turn authorisation
 │   ├── ledger.py               # sqlite spend ledger + caps
-│   └── decisions.py            # ring buffer of the last 20 decisions for /planner
-├── vendor/
-│   ├── __init__.py             # neutral protocol: decide() / extract()
-│   ├── systemone.py            # /v1/systemone (clef via Ollama Cloud) — v1
-│   ├── cloudflare.py           # Workers AI REST (clairic) — v1
-│   └── liquid.py               # Liquid extraction types — phase 8, not v1
+│   ├── decisions.py            # ring buffer of the last 20 decisions for /planner
+│   └── vendor/                 # inside the package: relative imports work under any loader
+│       ├── __init__.py         # neutral protocol: decide() / extract()
+│       ├── http.py             # one POST, no redirects
+│       ├── systemone.py        # /v1/systemone (clef via Ollama Cloud) — v1
+│       ├── cloudflare.py       # Workers AI REST (clairic) — v1
+│       └── liquid.py           # Liquid extraction types — phase 8, not v1
 ├── tests/
 │   ├── conftest.py
 │   ├── fixtures/               # recorded clef/clairic bodies from the docs examples
