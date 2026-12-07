@@ -287,7 +287,15 @@ Read these before writing code; each one changes a design choice.
     produced a call. `min_tool_confidence` (default 0.15) now governs the choice; `min_confidence`
     (0.50) still governs extraction, where a wrong fill is a wrong write.
 
-27. **A turn can cost zero model calls, and that is the point of the project.** Two things have to
+27. **A call identical to the one that just ran is answered, not repeated.** Once synthesis worked,
+    `date` ran six times in a row: clef keeps answering the question as first framed ("this needs a
+    tool"), so the planner asked for the same command until the iteration limit — 6 tool runs,
+    7 model turns, 14.7 s for "what time is it". Two fixes: the decision for any frame after the
+    first carries one line of stage ("a tool has already run this turn; if the request is answered,
+    choose no tool"), and a synthesised call whose tool and arguments match the previous one returns
+    the result instead of running it again.
+
+28. **A turn can cost zero model calls, and that is the point of the project.** Two things have to
     hold: the arguments must exist without the model (`tool_overrides.<tool>.args` gives a `FIXED`
     plan) and the *answer* must be the tool's own output (`echoable` after a planner-made call).
     Proven end to end in-process: frame 1 synthesises `terminal {"command": "date"}`, frame 2 echoes

@@ -338,3 +338,20 @@ def test_an_override_supplies_the_whole_call_and_skips_the_extractor():
     result, nxt = run(planner(clef("time"), extract_fn=extract, overrides=overrides), request(), **CTX)
     assert called == [] and nxt.calls == []
     assert json.loads(result.choices[0].message.tool_calls[0].function.arguments) == {"zone": "utc"}
+
+
+def test_the_same_synthesised_call_is_never_made_twice():
+    """Measured: clef keeps answering the original question, so `date` ran six times in a row."""
+    overrides = {"time": {"args": {"zone": "utc"}}}
+    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True},
+                       lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
+    subject = planner(clef("time"), cfg=cfg, overrides=overrides)
+    first = run(subject, request(), **CTX)[0]
+    assert first.choices[0].message.tool_calls, "the first call runs"
+
+    after = request_after_tool(result='{"output": "2026-12-07 20:44:02 CST", "exit_code": 0, "error": null}',
+                               tool="terminal")
+    after["messages"][1]["tool_calls"][0]["function"]["arguments"] = json.dumps({"zone": "utc"})
+    result, nxt = run(subject, after, **CTX)
+    assert nxt.calls == []
+    assert result.choices[0].message.content == "2026-12-07 20:44:02 CST"

@@ -117,6 +117,7 @@ class Planner:
         today: Callable[[], str] | None = None,
     ) -> None:
         self._driving: dict[tuple[str, str], bool] = {}
+        self._last_call: dict[tuple[str, str], tuple[str, str]] = {}
         self.load_settings = load_settings
         self.decisions = decisions
         self.ledger = ledger
@@ -175,7 +176,7 @@ class Planner:
         plans = plan_tools(tools, self._load_overrides())
         criteria = {name: plan.question for name, plan in plans.items()}
         try:
-            body, cost = self._call_decide(turn.text, criteria, settings)
+            body, cost = self._call_decide(self._question(turn), criteria, settings)
         except PlannerError as error:
             logger.warning("system-one-planner: decide failed (%s); falling through", type(error).__name__)
             return self._render(next_call, request, turn, note=f"decide failed: {type(error).__name__}")
@@ -265,6 +266,17 @@ class Planner:
             return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
         if not plan.fields:
             args = dict(plan.fixed_args) if plan.fixed_args else {}
+            if self._last_call.get(key_of(turn)) == (plan.name, json.dumps(args, sort_keys=True)):
+                # The same call, again: its result is already in hand, so running it a second time
+                # buys nothing and (measured) repeats until the iteration cap. Answer instead.
+                answer = self._echo(turn, settings)
+                if answer is not None:
+                    self._record(turn, decision, plan, "echo", cost=cost,
+                                 note="call repeated; result is the answer")
+                    return assistant_response(model=turn.model, content=answer)
+                return self._render(next_call, request, turn, decision=decision, cost=cost,
+                                    note="call would repeat")
+            self._last_call[key_of(turn)] = (plan.name, json.dumps(args, sort_keys=True))
             self._record(turn, decision, plan, "extract", cost=cost, fields=args)
             if self.gate is not None:
                 self.gate.authorise(turn.session, turn.turn_id, plan.name)
@@ -317,6 +329,13 @@ class Planner:
         return next_call(request)
 
     # -- vendor calls -------------------------------------------------------------------------
+    def _question(self, turn: "_Turn") -> str:
+        """The state plus one line of stage: a turn that already ran a tool is asked about the rest."""
+        if turn.iteration < 1:
+            return turn.text
+        return (turn.text + "\n\nA tool has already run this turn. If the request is answered, "
+                "choose no tool.")
+
     def _call_decide(self, state: str, criteria: Mapping[str, str],
                      settings: settings_mod.Settings) -> tuple[Mapping[str, Any], float]:
         payload = decide_mod.questions(criteria)

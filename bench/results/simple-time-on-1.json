@@ -3,27 +3,27 @@
   "kind": "single-argument tool",
   "arm": "on",
   "repeat": 1,
-  "profile": "bench-on",
-  "seconds": 18.9,
-  "turn_seconds": 8.14,
-  "model_turns": 2,
-  "tool_runs": 1,
+  "profile": "bench-echo",
+  "seconds": 24.9,
+  "turn_seconds": 14.75,
+  "model_turns": 7,
+  "tool_runs": 6,
   "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 17572,
-  "output_tokens": 63,
-  "cache_read_tokens": 22400,
-  "api_calls": 2,
-  "session_id": "local-971f5175890a0c2ee1e6fcf192c0f6ccf9280f822e487cf6cc5e1cf10677f9f4",
-  "planner_calls": 1,
-  "planner_usd": 5.17e-05,
+  "input_tokens": 19764,
+  "output_tokens": 38,
+  "cache_read_tokens": 640,
+  "api_calls": 7,
+  "session_id": "local-031f93d189890c2f4d776a48dd0d9d4b2cb60cbae347b71a9b6318d3f0f5f0a4",
+  "planner_calls": 6,
+  "planner_usd": 0.00033709,
   "outcome": {
-    "answer_chars": 502
+    "answer_chars": 647
   },
   "stdout_tail": [
-    "Session:        local-971f5175890a0c2ee1e6fcf192c0f6ccf9280f822e487cf6cc5e1cf10677f9f4",
-    "Duration:       11s",
-    "Messages:       4 (1 user, 2 tool calls)"
+    "Session:        local-031f93d189890c2f4d776a48dd0d9d4b2cb60cbae347b71a9b6318d3f0f5f0a4",
+    "Duration:       19s",
+    "Messages:       14 (1 user, 12 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-time-on-1"
