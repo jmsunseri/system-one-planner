@@ -136,6 +136,16 @@ config_schema:
     type: float
     default: 0.15
     label: Extraction null threshold
+  synthesise_only_echoable:
+    type: bool
+    default: true
+    label: Act only where the turn can end without the model
+    description: >-
+      Make the call only for tools whose own output is the answer (terminal, read_file,
+      process_manage) with arguments that need no model. Everywhere else the model is needed anyway,
+      and splicing a planner-made call into its plan makes it re-plan: measured on a coding task,
+      six spliced calls cost +26 percent tokens and three extra model turns. Turn this off to let the
+      planner act on any tool whose arguments it can fill.
   min_tool_confidence:
     type: float
     default: 0.15

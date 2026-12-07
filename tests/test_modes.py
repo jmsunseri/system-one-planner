@@ -19,6 +19,7 @@ from test_planner_paths import CTX, clairic, clef, request
 
 CONFIG = {
     "extraction_account_id": "acct",
+    "synthesise_only_echoable": False,
     "max_iterations": 6,
     "p_null_threshold": 0.15,
     "min_confidence": 0.5,

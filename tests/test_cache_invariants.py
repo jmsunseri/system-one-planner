@@ -34,7 +34,7 @@ TOOLS = [
 
 
 def cfg():
-    return from_mapping({"extraction_account_id": "acct"},
+    return from_mapping({"extraction_account_id": "acct", "synthesise_only_echoable": False},
                         lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
 
 

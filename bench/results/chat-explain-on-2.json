@@ -4,24 +4,25 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 16.0,
-  "turn_seconds": 5.35,
+  "seconds": 14.9,
+  "turn_seconds": 4.49,
   "model_turns": 1,
   "tool_runs": 0,
   "empty_writes": 0,
+  "model_tokens": 20155,
   "exit_code": 0,
-  "input_tokens": 17525,
-  "output_tokens": 138,
+  "input_tokens": 17514,
+  "output_tokens": 209,
   "cache_read_tokens": 2432,
   "api_calls": 1,
-  "session_id": "local-9a93feba7cc1dfeb49b4b28b8f12954e4b7a2b4a98c8f12f542b330ba5e08622",
+  "session_id": "local-ea6fe30f795d80ae52fd72557a2a734d2384d3e7ee93034919afca43be707c18",
   "planner_calls": 1,
   "planner_usd": 5.221e-05,
   "outcome": {
-    "answer_chars": 909
+    "answer_chars": 1043
   },
   "stdout_tail": [
-    "Session:        local-9a93feba7cc1dfeb49b4b28b8f12954e4b7a2b4a98c8f12f542b330ba5e08622",
+    "Session:        local-ea6fe30f795d80ae52fd72557a2a734d2384d3e7ee93034919afca43be707c18",
     "Duration:       8s",
     "Messages:       2 (1 user, 0 tool calls)"
   ],

@@ -33,7 +33,9 @@ TOOLS = [
 
 def settings():
     secret = {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get
-    return from_mapping({"extraction_account_id": "acct"}, lambda name: secret(name, ""))
+    # These exercise synthesis itself; the echo-only default is covered by its own test below.
+    return from_mapping({"extraction_account_id": "acct", "synthesise_only_echoable": False},
+                        lambda name: secret(name, ""))
 
 
 def clef(tool, *, noul=0.95, confidence=0.9):
@@ -291,7 +293,8 @@ def request_after_tool(result="Sun Dec  7 20:15:02 CST 2026", tool="terminal", t
 
 
 def echoing_planner(**kwargs):
-    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True},
+    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True,
+                        "synthesise_only_echoable": False},
                        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
     return planner(clef_none(), cfg=cfg, **kwargs)
 
@@ -343,7 +346,8 @@ def test_an_override_supplies_the_whole_call_and_skips_the_extractor():
 def test_the_same_synthesised_call_is_never_made_twice():
     """Measured: clef keeps answering the original question, so `date` ran six times in a row."""
     overrides = {"time": {"args": {"zone": "utc"}}}
-    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True},
+    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True,
+                        "synthesise_only_echoable": False},
                        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
     subject = planner(clef("time"), cfg=cfg, overrides=overrides)
     first = run(subject, request(), **CTX)[0]
@@ -355,3 +359,11 @@ def test_the_same_synthesised_call_is_never_made_twice():
     result, nxt = run(subject, after, **CTX)
     assert nxt.calls == []
     assert result.choices[0].message.content == "2026-12-07 20:44:02 CST"
+
+
+def test_a_tool_that_cannot_finish_the_turn_does_not_interrupt_the_model():
+    """Measured: splicing calls into a coding task cost +26% tokens and three extra model turns."""
+    default = from_mapping({"extraction_account_id": "acct"},
+                       {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get)
+    result, nxt = run(planner(clef("time"), cfg=default), request(), **CTX)
+    assert result == "llm-response" and len(nxt.calls) == 1

@@ -239,6 +239,12 @@ class Planner:
                 min_confidence=settings.min_confidence,
                 user_text=turn.user_text(),
             )
+            if not missing and self._would_interrupt(plan, settings):
+                # The arguments are ready, but this tool cannot finish the turn — the model still has
+                # work to do, and a call spliced into its plan makes it re-plan. Measured on a coding
+                # task: six spliced calls, +26% tokens, three extra model turns. Hand it back instead.
+                return self._render(next_call, request, turn, decision=decision, plan=plan, cost=total,
+                                    note=f"{plan.name} would interrupt the model")
             if not missing:
                 self._record(turn, decision, plan, "extract", fields=args,
                              nulls={name: answer.null_probability for name, answer in answers.items()
@@ -266,6 +272,9 @@ class Planner:
             return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
         if not plan.fields:
             args = dict(plan.fixed_args) if plan.fixed_args else {}
+            if args and self._would_interrupt(plan, settings):
+                return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
+                                    note=f"{plan.name} would interrupt the model")
             if self._last_call.get(key_of(turn)) == (plan.name, json.dumps(args, sort_keys=True)):
                 # The same call, again: its result is already in hand, so running it a second time
                 # buys nothing and (measured) repeats until the iteration cap. Answer instead.
@@ -284,6 +293,15 @@ class Planner:
             return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
         return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
                             note="extraction unconfigured")
+
+    def _would_interrupt(self, plan: ToolPlan, settings: settings_mod.Settings) -> bool:
+        """True when acting would splice a call into work the model has to finish anyway.
+
+        The planner earns its keep when it can *end* the turn: a tool whose own output is the answer,
+        with arguments that need no model. Anywhere else the model is going to be needed regardless,
+        and evidence says interrupting it costs more than the call saves.
+        """
+        return settings.synthesise_only_echoable and plan.name not in echo.ECHO_TOOLS
 
     def _echo(self, turn: _Turn, settings: settings_mod.Settings) -> str | None:
         """Answer from the tool result — but only after a call the planner itself made.

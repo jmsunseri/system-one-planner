@@ -70,7 +70,7 @@ def test_planner_claims_and_authorises_on_the_extract_path():
     from system_one_planner.settings import from_mapping
 
     gate = Gate()
-    cfg = from_mapping({"extraction_account_id": "acct"},
+    cfg = from_mapping({"extraction_account_id": "acct", "synthesise_only_echoable": False},
                        lambda n: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(n, ""))
     tools = [{"type": "function", "function": {
         "name": "time", "description": "Read the clock.",

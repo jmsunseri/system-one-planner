@@ -40,6 +40,7 @@ CONFIG_KEYS = (
     "p_null_threshold",
     "min_confidence",
     "min_tool_confidence",
+    "synthesise_only_echoable",
     "clarify_with",
 )
 
@@ -94,6 +95,7 @@ class Settings:
     p_null_threshold: float
     min_confidence: float
     min_tool_confidence: float
+    synthesise_only_echoable: bool
     clarify_with: str
     tool_overrides: Mapping[str, Any]
 
@@ -203,6 +205,8 @@ def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settin
         # clef answers 0.20 for an obvious "what time is it" -> terminal, so a floor of 0.5 would
         # silence the planner on every turn. Extraction keeps its own, much stricter floor.
         min_tool_confidence=_num(cfg, "min_tool_confidence", MIN_TOOL_CONFIDENCE),
+        # Act only where the turn can end without the model. See _would_interrupt.
+        synthesise_only_echoable=_bool(cfg, "synthesise_only_echoable", True),
         clarify_with=clarify_mode,
         tool_overrides=_table(cfg, "tool_overrides"),
     )

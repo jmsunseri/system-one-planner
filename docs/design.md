@@ -295,7 +295,15 @@ Read these before writing code; each one changes a design choice.
     choose no tool"), and a synthesised call whose tool and arguments match the previous one returns
     the result instead of running it again.
 
-28. **A turn can cost zero model calls, and that is the point of the project.** Two things have to
+28. **Act only where the turn can end without the model.** With the choice floor fixed, synthesis
+    started firing on the coding task — six planner-made calls — and the suite got *worse*: tokens
+    +26%, model turns 10→13, `research-save` 4→6. A call spliced into work the model must think
+    through makes it re-plan, and the re-plan costs more than the call saved.
+    `synthesise_only_echoable` (default true) restricts acting to the tools whose output can *be* the
+    answer; everything else hands back to the model, which is what stock does anyway. The planner's
+    value is the turn it finishes, not the call it makes.
+
+29. **A turn can cost zero model calls, and that is the point of the project.** Two things have to
     hold: the arguments must exist without the model (`tool_overrides.<tool>.args` gives a `FIXED`
     plan) and the *answer* must be the tool's own output (`echoable` after a planner-made call).
     Proven end to end in-process: frame 1 synthesises `terminal {"command": "date"}`, frame 2 echoes
