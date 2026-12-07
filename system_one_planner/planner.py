@@ -158,10 +158,15 @@ class Planner:
             return self._render(next_call, request, turn, note=f"decide failed: {type(error).__name__}")
 
         decision = decide_mod.parse(body, criteria)
-        if self.gate is not None:  # the planner now owns this turn: unauthorised tool calls get refused
-            self.gate.claim(turn.session, turn.turn_id)
         if not decision.wants_tool:
-            return self._render(next_call, request, turn, decision=decision, cost=cost)
+            if decision.needs_tool >= decide_mod.GATE_THRESHOLD:
+                # It wanted a tool but named none it was offered: an unparsed answer, not an opinion.
+                return self._render(next_call, request, turn, decision=decision, cost=cost,
+                                    note="no valid tool chosen")
+            # A confident "no tool" is a decision, so the turn is gated: the model may not invent one.
+            if self.gate is not None:
+                self.gate.claim(turn.session, turn.turn_id)
+            return self._render(next_call, request, turn, decision=decision, cost=cost, keep_claim=True)
         if decision.confidence < MIN_TOOL_CONFIDENCE:
             return self._render(next_call, request, turn, decision=decision, cost=cost,
                                 note=f"low confidence {decision.confidence:.2f}")
@@ -180,6 +185,8 @@ class Planner:
     # -- paths --------------------------------------------------------------------------------
     def _act(self, next_call, request, turn: _Turn, decision, plan: ToolPlan,
              settings: settings_mod.Settings, cost: float) -> Any:
+        if self.gate is not None:  # acting on a plan: unauthorised calls get refused from here
+            self.gate.claim(turn.session, turn.turn_id)
         if plan.kind in (EXTRACT, PROBE) and plan.fields and settings.extraction.usable:
             if settings.extraction.vendor == "liquid":
                 blocked = tuple(name for name in liquid.unsupported(plan.fields) if name in plan.required)
@@ -249,8 +256,16 @@ class Planner:
         return next_call(narrowed)
 
     def _render(self, next_call, request, turn: _Turn, *, decision=None, plan: ToolPlan | None = None,
-                cost: float = 0.0, note: str = "") -> Any:
-        self._record(turn, decision, plan, "render", cost=cost, note=note)
+                cost: float = 0.0, note: str = "", keep_claim: bool = False) -> Any:
+        """Hand the turn back to the model, ungated unless the planner is holding a real decision.
+
+        A fallthrough must release the gate: an unclaimed turn is stock Hermes, while a claimed turn
+        with nothing authorised refuses every tool the model tries — which is how one low-confidence
+        reading turned a coding task into six "the planner did not choose a tool" replies.
+        """
+        if self.gate is not None and not keep_claim:
+            self.gate.clear_turn(turn.session, turn.turn_id)
+        self._record(turn, decision, plan, "render" if keep_claim else "fallback", cost=cost, note=note)
         return next_call(request)
 
     # -- vendor calls -------------------------------------------------------------------------

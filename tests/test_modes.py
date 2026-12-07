@@ -30,14 +30,15 @@ def cfg():
     return from_mapping(CONFIG, lambda name: SECRETS.get(name, ""))
 
 
-def planner(modes=None, decide_fn=None):
+def planner(modes=None, decide_fn=None, gate=None, extract_fn=None):
     return Planner(
         load_settings=cfg,
         decisions=DecisionLog(),
         modes=modes,
+        gate=gate,
         overrides={},
         decide_fn=decide_fn or clef("time"),
-        extract_fn=clairic(zone="local"),
+        extract_fn=extract_fn or clairic(zone="local"),
     )
 
 
@@ -231,3 +232,59 @@ def test_a_subagent_of_a_conversation_that_stayed_on_is_left_on():
     on_start(parent_session_id="parent", child_session_id="child")
     assert modes.explicit() == {}
     assert modes.get("child") == ON
+
+
+# -- the gate must follow the decision, not the attempt -------------------------------------------
+
+
+def test_a_low_confidence_tool_choice_leaves_the_model_free():
+    """The bug a benchmark found: an uncertain tool choice gated the turn and refused every real call."""
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    # needs_tool is high, but the tool choice is 0.19 — below min_confidence, so the planner has no opinion.
+    uncertain = lambda state, criteria, cfg: {"answers": {
+        "needs_tool": {"type": "noul", "noul": 0.99},
+        "tool": {"type": "choice", "choice": "time", "confidence": 0.19},
+    }}
+    planner(gate=gate, decide_fn=uncertain).on_llm_execution(request("build me a package"), Next(), **CTX)
+    assert gate.claimed("s1", "t1") is False
+    allow = make_tool_execution(gate)
+    assert allow("terminal", {"command": "ls"}, lambda args: "ran", **{"session_id": "s1", "turn_id": "t1"}) == "ran"
+
+
+def test_a_tool_the_planner_was_not_offered_leaves_the_model_free():
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    invented = lambda state, criteria, cfg: {"answers": {
+        "needs_tool": {"type": "noul", "noul": 0.99},
+        "tool": {"type": "choice", "choice": "deploy", "confidence": 0.99},
+    }}
+    planner(gate=gate, decide_fn=invented).on_llm_execution(request("deploy it"), Next(), **CTX)
+    assert gate.claimed("s1", "t1") is False
+
+
+def test_a_confident_no_tool_decides_still_gates_the_turn():
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    planner(gate=gate, decide_fn=clef("time", noul=0.02)).on_llm_execution(request("hello"), Next(), **CTX)
+    assert gate.claimed("s1", "t1") is True
+    allow = make_tool_execution(gate)
+    assert "did not choose" in allow("terminal", {"command": "ls"}, lambda args: "ran",
+                                     **{"session_id": "s1", "turn_id": "t1"})
+
+
+def test_a_vendor_failure_mid_plan_releases_the_claim():
+    """An extraction that dies must hand back a free turn, not a turn where every tool is refused."""
+    from system_one_planner.errors import Transient
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+
+    def broken(*_args, **_kwargs):
+        raise Transient("vendor down")
+
+    planner(gate=gate, extract_fn=broken).on_llm_execution(request("write hello to notes.txt"), Next(), **CTX)
+    assert gate.claimed("s1", "t1") is False

@@ -99,6 +99,21 @@ through Workers AI, and both are priced, capped and refused without touching the
   copies an explicit parent choice, `subagent_stop` removes the child, and a parent that never chose
   leaves the child on the default rather than inventing an entry.
 
+## Phase 10 — Measured against stock Hermes
+
+- [x] **W10.1** an A/B harness that anyone can re-run — verify: `bench/run.py` drives one task in one
+  arm from a clone-profile pair and asserts the outcome itself (pytest exit code, links in the saved
+  file, the count in the answer) instead of leaving it to be judged later.
+- [x] **W10.2** numbers published with their protocol and their caveats — verify: `docs/benchmarks.md`
+  carries the table, the "2 runs, 1 model, 1 machine" limits, and the admission that the model's own
+  price is not configured, so tokens are the honest substitute.
+- [x] **W10.3** the benchmark found a real defect and the defect is fixed — verify: three pre-fix
+  planner runs of the coding task produced no artifact; the receipt showed `render … low confidence
+  0.16–0.39`; the claim happened before the confidence check, so every model tool call was refused.
+  The gate now releases on every fallthrough (`test_a_low_confidence_tool_choice_leaves_the_model_free`,
+  `test_a_tool_the_planner_was_not_offered_leaves_the_model_free`,
+  `test_a_vendor_failure_mid_plan_releases_the_claim`), and the same task passes 2/2.
+
 ## Definition of done
 
 A user can `hermes plugins install jmsunseri/system-one-planner`, point the decision block at a

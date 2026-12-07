@@ -1,0 +1,28 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 54.9,
+  "exit_code": 0,
+  "input_tokens": 233380,
+  "output_tokens": 2084,
+  "cache_read_tokens": 219552,
+  "api_calls": 12,
+  "session_id": "local-f739b9047340701dfd34e2ea747774f7edff58437c785e8a2a47a3e88c795210",
+  "planner_calls": 9,
+  "planner_usd": 0.01333934,
+  "outcome": {
+    "answer_chars": 392,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- Hon Hai posts record November sales on strong cloud demand \u2014 https://focustaiwan.tw/business/202612050011",
+    "- Taiex plunges more than 2,000 points amid Nvidia probe, new trading rules \u2014 https://focustaiwan.tw/business/202612070006"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

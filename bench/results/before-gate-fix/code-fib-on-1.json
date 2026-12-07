@@ -1,0 +1,27 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 29.9,
+  "exit_code": 0,
+  "input_tokens": 102669,
+  "output_tokens": 1995,
+  "cache_read_tokens": 100906,
+  "api_calls": 5,
+  "session_id": "local-0bb2e5cf6db701df7993db8cb2d121dede19e97e1c387c98e5feb56b7d237f76",
+  "planner_calls": 5,
+  "planner_usd": 0.00028303,
+  "outcome": {
+    "answer_chars": 2692,
+    "artifact": false
+  },
+  "stdout_tail": [
+    "    python -m pytest -q",
+    "",
+    "Expected shape of the result: 5 tests (3 parametrised + 2), CLI prints 55. If any of that fails once you run it, paste the output and I'll fix it, but I can't verify it myself until tool execution is restored in this session."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-1"
+}

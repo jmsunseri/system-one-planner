@@ -1,0 +1,24 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 13.4,
+  "exit_code": 0,
+  "input_tokens": 19934,
+  "output_tokens": 101,
+  "cache_read_tokens": 5316,
+  "api_calls": 1,
+  "session_id": "local-d4d4a9ff49399b6ce46bff31144efbab07eedd0d745ddb210a00a238f59f9e6b",
+  "planner_calls": 1,
+  "planner_usd": 5.221e-05,
+  "outcome": {
+    "answer_chars": 428
+  },
+  "stdout_tail": [
+    "A decision model encodes a structured state space with explicit variables, allowed actions, and scored outcomes, so it computes an optimal or expected-value-best choice deterministically from that representation. A language model predicts the next token from learned statistical patterns over text, producing fluent responses without any built-in notion of state, action, or consequence unless those are supplied in its context."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-1"
+}

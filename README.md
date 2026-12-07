@@ -105,6 +105,27 @@ Two honest limits, both tested rather than assumed:
   parses tolerantly, the price defaults to `0.0` so the ledger under-reports rather than invents, and
   `liquid_model` has no default so the vendor stays unusable until you name what you have.
 
+## Measured: faster or cheaper?
+
+Neither, on the five tasks in [`docs/benchmarks.md`](docs/benchmarks.md) — two runs per task per arm,
+same model, same toolsets, planner off against planner on:
+
+- **Slower by 28–68%.** Every turn pays a clef call before the model runs, and the tool loop can add
+  iterations (chat: 7.3 s → 12.0 s; coding: 38 s → 64 s).
+- **No fewer model calls on these shapes.** The LLM-free extraction path needs a tool whose arguments
+  are several non-generative values; none of the five qualified, so both the vendor call and the model
+  call are paid.
+- **Its own cost is extraction, not deciding.** Clef is ~$0.00006 a call, clairic $0.0009–$0.006
+  because it re-reads the conversation state per pass; a coding turn that extracts seven times spends
+  $0.047.
+- **One token win.** The multi-argument search task used half the input tokens of the stock run
+  (30.6k against 60.9k) with fewer model calls, because the decision arrived with a grounded argument.
+
+What the benchmark did buy is a real bug. The planner used to claim the turn even when its tool
+choice fell below `min_confidence`, so the gate refused every tool the model tried and a coding task
+produced nothing three runs out of three. The gate now follows the decision, not the attempt: only a
+confident "no tool" or a chosen tool it is about to fill is enforced. Same task after the fix: 2/2.
+
 ## Limits worth knowing
 
 - Extraction types `object`, `oneOf`, nested arrays and free-form payloads are not extractable. Every

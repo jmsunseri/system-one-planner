@@ -1,0 +1,27 @@
+{
+  "task": "search-todos",
+  "kind": "multi-argument tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 14.6,
+  "exit_code": 0,
+  "input_tokens": 81553,
+  "output_tokens": 526,
+  "cache_read_tokens": 80560,
+  "api_calls": 4,
+  "session_id": "local-d820a98955de6bb843f338672d1c0b01e44bc074874b49bb94ca23eec913353a",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 205,
+    "says_two": true
+  },
+  "stdout_tail": [
+    "  b.py:1  # TODO: delete me",
+    "",
+    "c.txt (\"nothing to see\") has no TODO. Verified with a raw grep -r as well \u2014 same two hits, nothing hidden or missed."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1"
+}

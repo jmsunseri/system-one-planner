@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chat-explain",
+    "kind": "no tool",
+    "prompt": "In two sentences, explain the difference between a decision model and a language model. Answer in prose; do not use any tool."
+  },
+  {
+    "id": "research-version",
+    "kind": "web research",
+    "prompt": "Search the web for the most recent stable release of the open-source Hermes agent framework by Nous Research. Report the version number and the URL you found it on."
+  },
+  {
+    "id": "research-save",
+    "kind": "web research",
+    "prompt": "Find two news articles from this week about Taiwan's economy. Save their titles and URLs as two markdown links in {dir}/urls.md, then say done."
+  },
+  {
+    "id": "code-fib",
+    "kind": "coding",
+    "prompt": "In {dir}/repo create a small Python package with a CLI that prints the nth Fibonacci number (argparse; `python -m fibcli 10` must work), plus pytest tests covering n=0, n=1 and n=10. Run the tests until they pass and report the final pytest output."
+  },
+  {
+    "id": "search-todos",
+    "kind": "multi-argument tool",
+    "prompt": "Use the search_files tool to find every line containing TODO under {dir}/searchme and report how many matches there are."
+  }
+]

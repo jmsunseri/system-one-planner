@@ -1,0 +1,24 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 7.3,
+  "exit_code": 0,
+  "input_tokens": 19934,
+  "output_tokens": 144,
+  "cache_read_tokens": 19804,
+  "api_calls": 1,
+  "session_id": "local-7924ed98d919ff17130a715e61634612cd9bd015d9ce414282d5a9b4105bf416",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 453
+  },
+  "stdout_tail": [
+    "A decision model takes a structured, typed representation of a state and returns an explicit, inspectable answer such as a distribution over actions, outcomes, or values, with its reasoning defined by rules or fitted parameters rather than free text. A language model instead predicts the next token from learned statistical patterns over text, so its output is fluent and general-purpose but probabilistic and ungrounded unless something constrains it."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-off-1"
+}

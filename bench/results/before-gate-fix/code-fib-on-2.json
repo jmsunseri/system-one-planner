@@ -1,0 +1,27 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 30.4,
+  "exit_code": 0,
+  "input_tokens": 123112,
+  "output_tokens": 1421,
+  "cache_read_tokens": 121824,
+  "api_calls": 6,
+  "session_id": "local-a3aaf38458e35c0bda0cfc1404d2644bd78b6e4d39d4192c063dd1505dd03013",
+  "planner_calls": 6,
+  "planner_usd": 0.00034658,
+  "outcome": {
+    "answer_chars": 1350,
+    "artifact": false
+  },
+  "stdout_tail": [
+    "Layout: `fibcli/__init__.py` (iterative `fib(n)`), `fibcli/__main__.py` (argparse, `python -m fibcli 10` \u2192 `55`), `tests/test_fib.py` (n=0\u21920, n=1\u21921, n=10\u219255, plus a CLI subprocess check), `pyproject.toml` with the pytest config.",
+    "",
+    "To unblock, retry the request in a session where the tool planner is actually dispatching calls \u2014 or run the above yourself and I'll review the output."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2"
+}
