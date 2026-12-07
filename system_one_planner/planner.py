@@ -17,6 +17,7 @@ from typing import Any, Callable, Iterable, Mapping
 
 from . import clarify
 from . import decide as decide_mod
+from . import modes as modes_mod
 from . import settings as settings_mod
 from .decisions import Decision, DecisionLog
 from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools
@@ -94,6 +95,7 @@ class Planner:
         decisions: DecisionLog,
         ledger: Ledger | None = None,
         gate: Gate | None = None,
+        modes: "modes_mod.Modes | None" = None,
         overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None,
         decide_fn: DecideFn | None = None,
         extract_fn: ExtractFn | None = None,
@@ -103,6 +105,7 @@ class Planner:
         self.decisions = decisions
         self.ledger = ledger
         self.gate = gate
+        self.modes = modes
         self._overrides = overrides if overrides is not None else {}
         self.decide_fn = decide_fn or _default_decide
         self.extract_fn = extract_fn or _default_extract
@@ -116,6 +119,9 @@ class Planner:
         self, request: dict[str, Any], next_call: Callable[[dict[str, Any]], Any], **context: Any
     ) -> Any:
         if context.get("api_mode") != PLANNER_API_MODE:
+            return next_call(request)
+        # A conversation can opt out without unloading the plugin; the request is untouched either way.
+        if self.modes is not None and self.modes.get(str(context.get("session_id") or "")) == modes_mod.OFF:
             return next_call(request)
         tools = request.get("tools") or []
         if not tools:
@@ -316,13 +322,14 @@ class Planner:
 
 
 def make_llm_execution(ctx: Any, *, decisions: DecisionLog, ledger: Ledger | None = None,
-                       gate: Gate | None = None,
+                       gate: Gate | None = None, modes: "modes_mod.Modes | None" = None,
                        overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None):
     planner = Planner(
         load_settings=lambda: settings_mod.load(ctx),
         decisions=decisions,
         ledger=ledger,
         gate=gate,
+        modes=modes,
         overrides=overrides,
     )
     return planner.on_llm_execution

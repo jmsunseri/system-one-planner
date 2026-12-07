@@ -228,6 +228,14 @@ Read these before writing code; each one changes a design choice.
     read a JSON credentials file; that meant a second copy of a secret on disk and a path to remember,
     and it was removed rather than documented. The plugin now writes one thing outside its own code:
     the spend ledger under `~/.hermes/plugin-data/`.
+19. **On/off is per conversation, and a subagent inherits it.** Two switches with two jobs:
+    `plugins.enable` decides whether the plugin is loaded, `/planner on|off` decides whether one
+    conversation uses it. Keying by session id is what the middleware and the command both see; a
+    messaging thread's session id *is* the conversation until `/new`. Subagents get session ids of
+    their own, so inheritance is explicit through `subagent_start` / `subagent_stop` rather than
+    hoped for: a child copies an explicit choice and is forgotten when it ends. Everything is
+    in-memory, so a restart or `/new` returns to the default instead of surprising anyone with a
+    setting they cannot see.
 
 
 ---

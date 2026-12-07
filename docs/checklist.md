@@ -88,6 +88,17 @@ through Workers AI, and both are priced, capped and refused without touching the
 - [x] **W8.2** switching the vendor is one setting, and a refusal rather than a mistype when Liquid cannot fill a type — verify: `test_switching_the_setting_produces_a_liquid_request` drives the planner's own dispatch, and `test_the_planner_hands_unsupported_arguments_to_the_llm` asserts a required `list` opens the creative window with `liquid cannot fill tags` in the receipt.
 - [x] **W8.3** no invented facts about an unverified vendor — verify: `liquid_model` defaults to `""` (unusable, falls through), `liquid_usd_per_mtok` defaults to `0.0` (under-reports), and both are stated in the README.
 
+## Phase 9 — One conversation's switch
+
+- [x] **W9.1** `/planner on`, `/planner off`, `/planner status`, and no argument still printing the
+  receipt — verify: `tests/test_modes.py` drives the handler and asserts the state it left behind, so
+  a reply that says "off" while the store says "on" fails.
+- [x] **W9.2** the choice is per conversation and the off path costs nothing — verify: `test_off_never_calls_a_decision_model` fails the fake decision callable if it runs, and
+  `test_off_hands_the_request_down_untouched` compares the request bytes `next_call` received.
+- [x] **W9.3** subagents inherit the choice and are forgotten when they end — verify: `subagent_start`
+  copies an explicit parent choice, `subagent_stop` removes the child, and a parent that never chose
+  leaves the child on the default rather than inventing an entry.
+
 ## Definition of done
 
 A user can `hermes plugins install jmsunseri/system-one-planner`, point the decision block at a

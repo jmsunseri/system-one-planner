@@ -45,6 +45,30 @@ A value in settings wins over the environment. There is no credentials file to c
 point anywhere, and no state outside the profile: the only thing the plugin writes is its spend
 ledger, under `~/.hermes/plugin-data/system-one-planner/`.
 
+## Turning it on, off, and asking why
+
+`hermes plugins enable system-one-planner` is the profile-wide switch: with the plugin loaded every
+conversation plans. This is the finer one, per conversation:
+
+```
+/planner            # the receipt: what the planner chose last turn, and what it cost
+/planner on         # use the planner in this conversation
+/planner off        # answer on your own here; other conversations are untouched
+/planner status     # the mode in force, the models, the limits, and today's spend
+```
+
+The mode is keyed by the conversation's session, so every turn, retry and follow-up in that thread
+shares one choice and another thread has its own. `off` is a real fall-through: the request goes to
+the model byte for byte as Hermes built it, no decision call is made, and no tool is gated.
+
+Subagents started from a conversation inherit its choice — `subagent_start` copies an explicit `on`
+or `off` down into the child's session and `subagent_stop` forgets it, so a background worker cannot
+inherit a decision from a turn that has already finished.
+
+Two things are deliberately *not* persisted: the choice lives in the running plugin, so a gateway
+restart returns every conversation to the default (`on`, since you enabled the plugin), and `/new`
+starts a fresh session that also begins at the default. Nothing is written to disk for it.
+
 ## Costs
 
 Two prices, one ledger, one set of caps. Decision: $0.042/1M input tokens. Extraction: $0.10/1M input,
@@ -102,7 +126,7 @@ Phases 0–8 are in: the decision loop, clarification through Hermes' own `clari
 the `/planner` receipt, the cache invariants, and a second extraction vendor. Live on 2026-12-07: a
 time request resolved through clef + clairic with **zero LLM calls**; a zone that was never mentioned
 produced a `clarify` call with the enum's own choices; a script request and a memory request opened
-the creative window instead of inventing their payloads; a greeting rendered. 141 unit tests pass,
+the creative window instead of inventing their payloads; a greeting rendered. 167 unit tests pass;
 three live integration cases pass with `S1P_LIVE=1`.
 
 Not yet done: enabling it in a real profile (deliberately — a real agent turn in a scratch

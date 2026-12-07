@@ -15,6 +15,9 @@ provides_tools: []
 provides_middleware:
   - llm_execution
   - tool_execution
+provides_hooks:
+  - subagent_start
+  - subagent_stop
 config_schema:
   decision_base_url:
     type: str
