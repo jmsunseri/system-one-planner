@@ -67,9 +67,7 @@ def test_mode_controls_whether_the_tool_is_used():
 def cfg(mode="auto"):
     return from_mapping(
         {"extraction_account_id": "acct", "clarify_with": mode},
-        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""),
-        {},
-    )
+        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""),)
 
 
 def run(tools, extract_answers, mode="auto"):

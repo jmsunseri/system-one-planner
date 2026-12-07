@@ -11,7 +11,6 @@ from system_one_planner.derive import (
     field_kind,
     field_spec,
     first_sentence,
-    load_overrides,
     plan_tool,
     plan_tools,
     tool_criteria,
@@ -122,13 +121,3 @@ def test_field_kind_follows_the_spec_that_is_actually_sent():
     assert field_kind({"type": "enum", "enum": ["a"]}) == "constrained"
     assert field_kind({"type": "number"}) == "constrained"
     assert field_kind({"type": "text"}) == "plain"
-
-
-def test_load_overrides_tolerates_everything(tmp_path):
-    assert load_overrides(tmp_path / "missing.json") == {}
-    broken = tmp_path / "broken.json"
-    broken.write_text("[1, 2]")
-    assert load_overrides(broken) == {}
-    good = tmp_path / "tools.json"
-    good.write_text(json.dumps({"terminal": {"generative": ["command"]}, "junk": 3}))
-    assert load_overrides(good) == {"terminal": {"generative": ["command"]}}

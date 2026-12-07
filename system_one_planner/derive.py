@@ -16,10 +16,8 @@ all fail with HTTP 422.
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 EXTRACT = "EXTRACT"  # clairic fills every required argument
@@ -182,15 +180,3 @@ def plan_tools(
         override = overrides.get(name) if isinstance(overrides.get(name), Mapping) else None
         plans[name] = plan_tool(tool, override)
     return plans
-
-
-def load_overrides(path: str | Path) -> dict[str, Any]:
-    """``{"terminal": {"generative": ["command"]}, ...}`` — empty when the file is absent or broken."""
-    try:
-        with open(Path(path).expanduser(), encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError):
-        return {}
-    return {str(key): value for key, value in data.items() if isinstance(value, Mapping)} if isinstance(
-        data, dict
-    ) else {}

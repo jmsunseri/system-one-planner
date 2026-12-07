@@ -122,7 +122,7 @@ def _cfg(**overrides):
     base = {"extraction_vendor": "liquid", "liquid_model": "liquid-extract", "liquid_api_key": "lk",
             "liquid_base_url": "https://api.liquid.ai"}
     base.update(overrides)
-    return from_mapping(base, lambda name: "sk" if name == "SYSTEM_ONE_API_KEY" else "", {})
+    return from_mapping(base, lambda name: "sk" if name == "SYSTEM_ONE_API_KEY" else "")
 
 
 def test_the_setting_switch_selects_liquid_and_keeps_it_unusable_without_a_model():
@@ -133,12 +133,12 @@ def test_the_setting_switch_selects_liquid_and_keeps_it_unusable_without_a_model
 
 
 def test_an_unknown_vendor_falls_back_to_clairic():
-    cfg = from_mapping({"extraction_vendor": "lquid"}, lambda name: "", {})
+    cfg = from_mapping({"extraction_vendor": "lquid"}, lambda name: "")
     assert cfg.extraction.vendor == "clairic"
 
 
 def test_clairic_stays_the_default():
-    assert from_mapping({}, lambda name: "", {}).extraction.vendor == "clairic"
+    assert from_mapping({}, lambda name: "").extraction.vendor == "clairic"
 
 
 def test_switching_the_setting_produces_a_liquid_request():

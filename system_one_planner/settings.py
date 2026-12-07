@@ -6,21 +6,15 @@ model from different vendors, with their own price, so they get their own keys. 
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Callable, Mapping
-
-DEFAULT_CREDENTIALS_FILE = "~/.config/system-one-planner/credentials.json"
-DEFAULT_OVERRIDES_FILE = "~/.config/system-one-planner/tools.json"
 
 CONFIG_KEYS = (
     "decision_base_url",
     "decision_model",
     "decision_usd_per_mtok",
     "decision_api_key",
-    "credentials_file",
-    "overrides_file",
+    "tool_overrides",
     "extraction_account_id",
     "extraction_api_token",
     "extraction_model",
@@ -89,7 +83,7 @@ class Settings:
     p_null_threshold: float
     min_confidence: float
     clarify_with: str
-    overrides_file: str
+    tool_overrides: Mapping[str, Any]
 
     @property
     def caps(self) -> tuple[float, float, float]:
@@ -113,41 +107,23 @@ def _int(cfg: Mapping[str, Any], key: str, default: int) -> int:
     return int(_num(cfg, key, float(default)))
 
 
-def read_credentials(path: str | Path) -> dict[str, Any]:
-    """The tiny-agent credentials shape (``cloudflareAccountId`` / ``cloudflareToken``).
+def _table(cfg: Mapping[str, Any], key: str) -> dict[str, Any]:
+    """A ``type: dict`` setting; anything else is ignored rather than trusted."""
+    value = cfg.get(key)
+    return dict(value) if isinstance(value, Mapping) else {}
 
-    Missing, unreadable or malformed is ``{}`` — a credentials file must never break a turn.
+
+def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settings:
+    """Pure parse: the plugin's settings mapping plus a resolver for env-backed credentials.
+
+    Two sources and no third: a value set in ``plugins.entries.<id>.settings`` wins, then the
+    credential the manifest declares (``type: secret`` with an ``env:`` name, stored in the profile's
+    ``.env``). Nothing is read from a file: credentials belong to Hermes' own settings, so there is one
+    place to look, one place to back up, and no copy of a secret in a directory that outlives a plugin.
     """
-    try:
-        with open(Path(path).expanduser(), encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
-def from_mapping(
-    cfg: Mapping[str, Any],
-    secret: Callable[[str], str],
-    credentials: Mapping[str, Any] | None = None,
-) -> Settings:
-    """Pure parse: a mapping, a secret resolver and an optional credentials file.
-
-    Precedence for the extraction block is plugin setting > environment/secret scope > file, so an
-    operator who exports a token never has it silently overridden by a file left on disk.
-    """
-    creds = dict(credentials or {})
     decision_key = _text(cfg, "decision_api_key") or secret("SYSTEM_ONE_API_KEY")
-    account_id = (
-        _text(cfg, "extraction_account_id")
-        or secret("CLOUDFLARE_ACCOUNT_ID")
-        or str(creds.get("cloudflareAccountId") or "").strip()
-    )
-    extraction_token = (
-        _text(cfg, "extraction_api_token")
-        or secret("CLOUDFLARE_API_TOKEN")
-        or str(creds.get("cloudflareToken") or "").strip()
-    )
+    account_id = _text(cfg, "extraction_account_id") or secret("CLOUDFLARE_ACCOUNT_ID")
+    extraction_token = _text(cfg, "extraction_api_token") or secret("CLOUDFLARE_API_TOKEN")
     liquid_key = _text(cfg, "liquid_api_key") or secret("LIQUID_API_KEY")
     clarify_mode = _text(cfg, "clarify_with", "auto").lower()
     clarify_mode = {"template": "tool", "renderer": "prose"}.get(clarify_mode, clarify_mode)
@@ -194,7 +170,7 @@ def from_mapping(
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
         clarify_with=clarify_mode,
-        overrides_file=_text(cfg, "overrides_file", DEFAULT_OVERRIDES_FILE),
+        tool_overrides=_table(cfg, "tool_overrides"),
     )
 
 
@@ -211,9 +187,7 @@ def _secret_from_env(name: str) -> str:
 
 
 def load(ctx: Any) -> Settings:
-    path = ctx.get_config("credentials_file", DEFAULT_CREDENTIALS_FILE) or DEFAULT_CREDENTIALS_FILE
     return from_mapping(
         {key: ctx.get_config(key, None) for key in CONFIG_KEYS},
         _secret_from_env,
-        read_credentials(path),
     )

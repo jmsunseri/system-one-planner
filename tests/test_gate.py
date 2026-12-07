@@ -95,7 +95,7 @@ def test_planner_claims_and_authorises_on_the_extract_path():
 
     gate = Gate()
     cfg = from_mapping({"extraction_account_id": "acct"},
-                       lambda n: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(n, ""), {})
+                       lambda n: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(n, ""))
     tools = [{"type": "function", "function": {
         "name": "time", "description": "Read the clock.",
         "parameters": {"type": "object",
@@ -123,7 +123,7 @@ def test_planner_does_not_claim_when_it_falls_through():
     from system_one_planner.settings import from_mapping
 
     gate = Gate()
-    cfg = from_mapping({}, lambda n: "", {})
+    cfg = from_mapping({}, lambda n: "")
     planner = Planner(load_settings=lambda: cfg, decisions=DecisionLog(), gate=gate)
     request = {"model": "m", "messages": [{"role": "user", "content": "hi"}],
                "tools": [{"type": "function", "function": {"name": "time", "parameters": {}}}]}

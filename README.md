@@ -32,20 +32,18 @@ Then set the decision endpoint (default `https://ollama.com`, model `clef:27b`, 
 
 ## Credentials
 
-The extraction half reads, in order: the plugin setting, the environment (`CLOUDFLARE_ACCOUNT_ID`,
-`CLOUDFLARE_API_TOKEN`), then a credentials file — default
-`~/.config/system-one-planner/credentials.json`, mode 0600:
+Everything lives in Hermes' own settings. The plugin writes no config file of its own.
 
-```json
-{"cloudflareAccountId": "...", "cloudflareToken": "..."}
-```
+- **Settings** — non-secret values sit in `plugins.entries.system-one-planner.settings` in the
+  profile's `config.yaml`, written by `hermes plugins config system-one-planner` or `ctx.set_config`.
+- **Secrets** — declared in `plugin.yaml` as `type: secret` with an `env:` name, so Hermes stores them
+  in the profile's `.env` and never in `config.yaml`: `SYSTEM_ONE_API_KEY` for the decision model,
+  `CLOUDFLARE_API_TOKEN` for clairic, `LIQUID_API_KEY` for Liquid. `CLOUDFLARE_ACCOUNT_ID` may be used
+  the same way.
 
-That is the same shape the tiny-agent app uses, so one file can serve both: if the keys already live
-somewhere — `~/.config/tiny-agent/eval.json`, a vault export — point `credentials_file` at that file
-instead of copying it. Only `cloudflareAccountId` and `cloudflareToken` are read; any other keys are
-ignored. A missing or malformed file is ignored, never an error: extraction simply becomes unusable
-and every tool decision falls through to the stock agent. The decision key is never read from this
-file: it comes from the setting or `SYSTEM_ONE_API_KEY`.
+A value in settings wins over the environment. There is no credentials file to copy, no path to
+point anywhere, and no state outside the profile: the only thing the plugin writes is its spend
+ledger, under `~/.hermes/plugin-data/system-one-planner/`.
 
 ## Costs
 

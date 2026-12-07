@@ -35,8 +35,7 @@ TOOLS = [
 
 def cfg():
     return from_mapping({"extraction_account_id": "acct"},
-                        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""),
-                        {})
+                        lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
 
 
 def build(tool, extract_answers=None):

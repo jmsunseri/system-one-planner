@@ -20,7 +20,7 @@ that Hermes executes.
 
 - [x] **W1.1** `vendor/systemone.py` posting to `{decision_base_url}/v1/systemone` with the `SYSTEM_ONE_API_KEY` fallback — verify: mocked transport asserts URL, body shape and bearer header; one 429 raises `Throttled`.
 - [x] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: mocked tests pass including `result` unwrapping, and a live call returned 200 in 1.73 s with `usage.passes: 9`.
-- [x] **W1.6** credentials file fallback (`cloudflareAccountId` / `cloudflareToken`, default `~/.config/system-one-planner/credentials.json`, 0600) — verify: setting > environment > file precedence is tested and `settings.load` reports both blocks usable from the real file.
+- [x] **W1.6** credentials come from the manifest's declared settings and secrets, never a file — verify: `test_settings.py` proves setting > environment, that `read_credentials` and `credentials_file` no longer exist, and `settings.load` reports both blocks usable from `~/.hermes/.env` through Hermes' own `get_env_value`.
 - [x] **W1.3** error mapping 3036 → `QuotaExhausted`, 3040/429/5xx → one retry → `Transient`, malformed-field 400 → `UnknownFieldKey` — verify: one test per mapped code.
 - [x] **W1.4** token redaction on every error string — verify: `test_redaction.py` replaces a named secret, a token-shaped run and both shipped credentials, leaves ordinary paths alone, and proves the two vendor bodies that echo a remote response are redacted before they are raised.
 - [x] **W1.5** sqlite ledger with total/daily/per-call caps and `passes_for()` — verify: `pytest tests/test_ledger.py` covers cap=0 blocked, exact-cap allowed, cap persistence; `passes_for` is table-tested.
@@ -33,7 +33,7 @@ through Workers AI, and both are priced, capped and refused without touching the
 - [x] **W2.1** `tool_criteria()` from the request's `tools` — verify: first sentence, 180-char cap, name fallback, dedupe, all tested.
 - [x] **W2.2** JSON Schema → Clairic fields (string/enum/date/number/boolean/list) — verify: table test per type, and the live endpoint confirmed `boolean`, `number`, `list` and `enum` (key `enum`, not `options`).
 - [x] **W2.3** eligibility classes `EXTRACT` / `PROBE` / `OPAQUE` — verify: 25 / 28 / 7 over the 60 real built-ins in `tests/test_derive_live.py`; `terminal`, `write_file`, `execute_code`, `browser_exec` are PROBE; `memory`, `todo_list`, `skill_manage`, `delegate_task` are OPAQUE.
-- [x] **W2.4** per-tool override wins over derivation — verify: `generative` forces PROBE, `fields` replaces the derived spec, `load_overrides` tolerates a missing or broken file.
+- [x] **W2.4** per-tool override wins over derivation and is a `type: dict` setting — verify: `generative` forces PROBE, `fields` replaces the derived spec, and a non-mapping value is ignored rather than trusted.
 - [x] **W2.5** optional arguments never demote a tool, and a tool whose only payload is optional-and-structured is OPAQUE — verify: `time(timezone)` is EXTRACT, `todo_list(todos)` is OPAQUE, a no-argument tool is EXTRACT with no fields.
 
 *Phase exit:* any Hermes tool can be classified and turned into a question set with no hand-written list.

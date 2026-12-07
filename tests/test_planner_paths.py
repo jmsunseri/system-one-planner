@@ -33,7 +33,7 @@ TOOLS = [
 
 def settings():
     secret = {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get
-    return from_mapping({"extraction_account_id": "acct"}, lambda name: secret(name, ""), {})
+    return from_mapping({"extraction_account_id": "acct"}, lambda name: secret(name, ""))
 
 
 def clef(tool, *, noul=0.95, confidence=0.9):
@@ -172,7 +172,7 @@ def test_the_iteration_cap_stops_asking():
 
 
 def test_without_an_extraction_credential_the_tool_is_not_invented():
-    cfg = from_mapping({}, lambda name: "sk" if name == "SYSTEM_ONE_API_KEY" else "", {})
+    cfg = from_mapping({}, lambda name: "sk" if name == "SYSTEM_ONE_API_KEY" else "")
     result, nxt = run(planner(cfg=cfg), request(), **CTX)
     assert result == "llm-response"
     assert len(nxt.calls) == 1
@@ -202,7 +202,7 @@ def test_a_broken_settings_read_never_breaks_the_turn():
 
 
 def test_no_decision_key_means_inert():
-    cfg = from_mapping({}, lambda name: "", {})
+    cfg = from_mapping({}, lambda name: "")
     result, nxt = run(planner(cfg=cfg), request(), **CTX)
     assert result == "llm-response"
     assert len(nxt.calls) == 1
