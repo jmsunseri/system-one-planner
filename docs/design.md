@@ -269,11 +269,31 @@ Read these before writing code; each one changes a design choice.
     the creative window. Skipping the extractor there took the research task from $0.011 a run to
     $0.0003 and removed the last empty writes.
 
-25. **A copied plugin file is not a deployed plugin.** The gateway keeps the module it loaded;
-    `plugins disable <name>` then `plugins enable <name>` is what hot-reloads it. Six iterations of
-    benchmark numbers were the 16:40 build because only the files were replaced — every fix looked
-    ineffective, and the "stale refusal string" that survived a grep of the whole tree was the old
-    module still answering.
+25. **A copied plugin file is not a deployed plugin — and `enable` is not enough either.** The
+    gateway keeps the module it loaded at start. `plugins enable` reloads *commands and hooks* (the
+    CLI says so: "active in the running gateway now: gateway_commands, hooks") and never replaces a
+    middleware closure, so every edit to the loop appears inert no matter how often the files are
+    replaced. Plugin **settings** are snapshotted at start too: a fresh CLI reads `min_confidence:
+    0.15` back while the running gateway still gates at 0.50. Deploying middleware or config needs
+    `hermes gateway restart` from a shell outside the gateway — the restart guard refuses to let a
+    turn kill its own host. Six iterations of benchmark numbers were the 16:40 build because only
+    the files were replaced; the "stale refusal string" that survived a grep of the whole tree was
+    the old module still answering.
+
+26. **The tool-choice floor is a setting, and it belongs far below the extraction floor.** It was a
+    module constant at 0.5, which no configuration could reach — and a choice among twenty tools is
+    calibrated nothing like a yes/no judgement: clef answers **0.20** for an obvious "what time is
+    it" → `terminal`, so the constant silenced synthesis on *every* turn and the planner never once
+    produced a call. `min_tool_confidence` (default 0.15) now governs the choice; `min_confidence`
+    (0.50) still governs extraction, where a wrong fill is a wrong write.
+
+27. **A turn can cost zero model calls, and that is the point of the project.** Two things have to
+    hold: the arguments must exist without the model (`tool_overrides.<tool>.args` gives a `FIXED`
+    plan) and the *answer* must be the tool's own output (`echoable` after a planner-made call).
+    Proven end to end in-process: frame 1 synthesises `terminal {"command": "date"}`, frame 2 echoes
+    `2026-12-07 20:44:02 CST (+0800)`, the model is never called and the extractor is never called.
+    Echo is restricted to planner-made calls on purpose: after a call the *model* made, a short
+    success is a progress report mid-work, not the answer.
 
 
 ---
