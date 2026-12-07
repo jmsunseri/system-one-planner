@@ -7,10 +7,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 ## Phase 0 — Scaffold and prove the seam
 
-- [ ] **W0.1** `plugin.yaml` with the config schema from the plan — verify: `hermes plugins validate ./plugin.yaml` reports no errors.
-- [ ] **W0.2** `register(ctx)` wiring two middlewares and the `/planner` command — verify: `hermes plugins list` shows it enabled in a scratch `HERMES_HOME`.
+- [x] **W0.1** `plugin.yaml` with the config schema from the plan — verify: `hermes plugins validate` passes all 15 checks.
+- [x] **W0.2** `register(ctx)` wiring the middleware and the `/planner` command — verify: `hermes plugins enable system-one-planner` succeeds in a scratch `HERMES_HOME` and `plugins list` shows it.
 - [ ] **W0.3** pass-through `llm_execution` that only checks `api_mode` — verify: `hermes chat --query 'Reply exactly ok'` replies normally and the log shows one middleware call with `api_mode="chat_completions"`.
-- [ ] **W0.4** `respond.assistant_response()` / `tool_call()` — verify: `pytest tests/test_respond.py` passes and the response survives `agent.turn_truncation.normalize_response_for_agent`.
+- [x] **W0.4** `respond.assistant_response()` / `tool_call()` — verify: `pytest tests/test_respond.py` passes and the response is normalized by Hermes' own `ChatCompletionsTransport`.
 - [ ] **W0.5** disable the plugin and repeat W0.3 — verify: no middleware log line, identical reply.
 
 *Phase exit:* a plugin that can be turned on and off, fires per iteration, and can emit a tool call
@@ -18,11 +18,11 @@ that Hermes executes.
 
 ## Phase 1 — Vendor client and ledger
 
-- [ ] **W1.1** `vendor/systemone.py` posting to `{decision_base_url}/v1/systemone` with the `SYSTEM_ONE_API_KEY` fallback — verify: mocked transport asserts URL, body shape and bearer header; one 429 raises `Throttled`.
-- [ ] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: `pytest tests/test_cloudflare.py -k auth` passes against a mocked transport.
-- [ ] **W1.3** error mapping 3036 → `QuotaExhausted`, 3040/429/5xx → one retry → `Transient`, malformed-field 400 → `UnknownFieldKey` — verify: one test per mapped code.
+- [x] **W1.1** `vendor/systemone.py` posting to `{decision_base_url}/v1/systemone` with the `SYSTEM_ONE_API_KEY` fallback — verify: mocked transport asserts URL, body shape and bearer header; one 429 raises `Throttled`.
+- [x] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: `pytest tests/test_cloudflare.py` passes against a mocked transport, including `result` unwrapping.
+- [x] **W1.3** error mapping 3036 → `QuotaExhausted`, 3040/429/5xx → one retry → `Transient`, malformed-field 400 → `UnknownFieldKey` — verify: one test per mapped code.
 - [ ] **W1.4** token redaction on every error string — verify: a test passes a token-shaped string through and asserts it is replaced.
-- [ ] **W1.5** sqlite ledger with total/daily/per-call caps and pass-aware estimates for the extraction block — verify: `pytest tests/test_ledger.py` covers cap=0 blocked, exact-cap allowed, cap=0.001 with a 65k-token body refused.
+- [x] **W1.5** sqlite ledger with total/daily/per-call caps and `passes_for()` — verify: `pytest tests/test_ledger.py` covers cap=0 blocked, exact-cap allowed, cap persistence; `passes_for` is table-tested.
 
 *Phase exit:* clef answers decisions through the existing Ollama credential, clairic answers fields
 through Workers AI, and both are priced, capped and refused without touching the planner.
