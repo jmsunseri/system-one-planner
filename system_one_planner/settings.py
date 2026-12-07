@@ -1,0 +1,135 @@
+"""Settings, read per call so a change in Settings takes effect on the next turn.
+
+Two independent blocks by design: the decision model and the extraction model are different classes of
+model from different vendors, with their own price, so they get their own keys. They share one ledger.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable, Mapping
+
+CONFIG_KEYS = (
+    "decision_base_url",
+    "decision_model",
+    "decision_usd_per_mtok",
+    "decision_api_key",
+    "extraction_account_id",
+    "extraction_api_token",
+    "extraction_model",
+    "extraction_usd_per_mtok",
+    "total_cap_usd",
+    "daily_cap_usd",
+    "per_call_cap_usd",
+    "max_iterations",
+    "state_max_results",
+    "state_max_tool_chars",
+    "p_null_threshold",
+    "min_confidence",
+    "clarify_with",
+)
+
+
+@dataclass(frozen=True)
+class DecisionConfig:
+    base_url: str
+    model: str
+    usd_per_mtok: float
+    api_key: str
+
+    @property
+    def usable(self) -> bool:
+        return bool(self.base_url and self.model and self.api_key)
+
+
+@dataclass(frozen=True)
+class ExtractionConfig:
+    account_id: str
+    model: str
+    usd_per_mtok: float
+    api_token: str
+
+    @property
+    def usable(self) -> bool:
+        return bool(self.account_id and self.model and self.api_token)
+
+
+@dataclass(frozen=True)
+class Settings:
+    decision: DecisionConfig
+    extraction: ExtractionConfig
+    total_cap_usd: float
+    daily_cap_usd: float
+    per_call_cap_usd: float
+    max_iterations: int
+    state_max_results: int
+    state_max_tool_chars: int
+    p_null_threshold: float
+    min_confidence: float
+    clarify_with: str
+
+    @property
+    def caps(self) -> tuple[float, float, float]:
+        return (self.total_cap_usd, self.daily_cap_usd, self.per_call_cap_usd)
+
+
+def _text(cfg: Mapping[str, Any], key: str, default: str = "") -> str:
+    value = cfg.get(key)
+    return default if value is None else str(value).strip()
+
+
+def _num(cfg: Mapping[str, Any], key: str, default: float) -> float:
+    value = cfg.get(key)
+    try:
+        return default if value in (None, "") else float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _int(cfg: Mapping[str, Any], key: str, default: int) -> int:
+    return int(_num(cfg, key, float(default)))
+
+
+def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settings:
+    """Pure parse: a mapping plus a secret resolver, so tests never touch Hermes' config facade."""
+    decision_key = _text(cfg, "decision_api_key") or secret("SYSTEM_ONE_API_KEY")
+    extraction_token = _text(cfg, "extraction_api_token") or secret("CLOUDFLARE_API_TOKEN")
+    return Settings(
+        decision=DecisionConfig(
+            base_url=_text(cfg, "decision_base_url", "https://ollama.com"),
+            model=_text(cfg, "decision_model", "clef:27b"),
+            usd_per_mtok=_num(cfg, "decision_usd_per_mtok", 0.042),
+            api_key=decision_key,
+        ),
+        extraction=ExtractionConfig(
+            account_id=_text(cfg, "extraction_account_id"),
+            model=_text(cfg, "extraction_model", "clairic"),
+            usd_per_mtok=_num(cfg, "extraction_usd_per_mtok", 0.10),
+            api_token=extraction_token,
+        ),
+        total_cap_usd=_num(cfg, "total_cap_usd", 5.0),
+        daily_cap_usd=_num(cfg, "daily_cap_usd", 0.5),
+        per_call_cap_usd=_num(cfg, "per_call_cap_usd", 0.05),
+        max_iterations=_int(cfg, "max_iterations", 6),
+        state_max_results=_int(cfg, "state_max_results", 6),
+        state_max_tool_chars=_int(cfg, "state_max_tool_chars", 2000),
+        p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
+        min_confidence=_num(cfg, "min_confidence", 0.50),
+        clarify_with=_text(cfg, "clarify_with", "auto"),
+    )
+
+
+def _secret_from_env(name: str) -> str:
+    """Hermes' secret scope first, the process environment second, empty last."""
+    try:
+        from agent.secret_scope import get_secret
+
+        return str(get_secret(name) or "")
+    except Exception:
+        import os
+
+        return os.environ.get(name, "")
+
+
+def load(ctx: Any) -> Settings:
+    return from_mapping({key: ctx.get_config(key, None) for key in CONFIG_KEYS}, _secret_from_env)

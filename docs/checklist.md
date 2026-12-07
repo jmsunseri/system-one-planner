@@ -1,0 +1,98 @@
+# system-one-planner — build checklist
+
+Companion to `2026-12-07_130044-system-one-planner.md`. Work through it in order; tick a box only in
+the PR that lands the work, never ahead of it.
+
+Status: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!]` blocked
+
+## Phase 0 — Scaffold and prove the seam
+
+- [ ] **W0.1** `plugin.yaml` with the config schema from the plan — verify: `hermes plugins validate ./plugin.yaml` reports no errors.
+- [ ] **W0.2** `register(ctx)` wiring two middlewares and the `/planner` command — verify: `hermes plugins list` shows it enabled in a scratch `HERMES_HOME`.
+- [ ] **W0.3** pass-through `llm_execution` that only checks `api_mode` — verify: `hermes chat --query 'Reply exactly ok'` replies normally and the log shows one middleware call with `api_mode="chat_completions"`.
+- [ ] **W0.4** `respond.assistant_response()` / `tool_call()` — verify: `pytest tests/test_respond.py` passes and the response survives `agent.turn_truncation.normalize_response_for_agent`.
+- [ ] **W0.5** disable the plugin and repeat W0.3 — verify: no middleware log line, identical reply.
+
+*Phase exit:* a plugin that can be turned on and off, fires per iteration, and can emit a tool call
+that Hermes executes.
+
+## Phase 1 — Vendor client and ledger
+
+- [ ] **W1.1** `vendor/systemone.py` posting to `{decision_base_url}/v1/systemone` with the `SYSTEM_ONE_API_KEY` fallback — verify: mocked transport asserts URL, body shape and bearer header; one 429 raises `Throttled`.
+- [ ] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: `pytest tests/test_cloudflare.py -k auth` passes against a mocked transport.
+- [ ] **W1.3** error mapping 3036 → `QuotaExhausted`, 3040/429/5xx → one retry → `Transient`, malformed-field 400 → `UnknownFieldKey` — verify: one test per mapped code.
+- [ ] **W1.4** token redaction on every error string — verify: a test passes a token-shaped string through and asserts it is replaced.
+- [ ] **W1.5** sqlite ledger with total/daily/per-call caps and pass-aware estimates for the extraction block — verify: `pytest tests/test_ledger.py` covers cap=0 blocked, exact-cap allowed, cap=0.001 with a 65k-token body refused.
+
+*Phase exit:* clef answers decisions through the existing Ollama credential, clairic answers fields
+through Workers AI, and both are priced, capped and refused without touching the planner.
+
+## Phase 2 — Derivation
+
+- [ ] **W2.1** `tool_criteria()` from the request's `tools` — verify: 68-tool fixture yields one entry per offered tool, none over 180 chars.
+- [ ] **W2.2** JSON Schema → Clairic fields (string/enum/date/number/boolean/list) — verify: table test over `tests/fixtures/tools.json`.
+- [ ] **W2.3** eligibility classes `EXTRACTABLE` / `CREATIVE` / `LLM_ONLY` — verify: `terminal` and `write_file` are `CREATIVE`, a nested-object tool is `LLM_ONLY`, a scalar-only tool is `EXTRACTABLE`.
+- [ ] **W2.4** per-tool `extraction` override wins over derivation — verify: a fixture tool with an override produces exactly the override's fields.
+
+*Phase exit:* any Hermes tool can be classified and turned into a question set with no hand-written list.
+
+## Phase 3 — State, decision, response
+
+- [ ] **W3.1** `build_state()` bounded to `state_max_results` / `state_max_tool_chars` — verify: 200-message history yields < 12 KB state and `messages` is byte-identical afterwards.
+- [ ] **W3.2** one clef request carrying `needs_tool` + `tool` — verify: `pytest tests/test_decide.py` covers render / tool / low-confidence fallback / unknown-name fallback.
+- [ ] **W3.3** planner gate order 1–8 from the plan — verify: `pytest tests/test_planner_paths.py` has eight cases, one per branch.
+- [ ] **W3.4** extractable path synthesises a tool call and authorises it — verify: the response carries the tool call and `gate.is_authorised` is true once.
+- [ ] **W3.5** any vendor exception falls through to `next_call` — verify: a client that raises still produces a normal reply.
+
+*Phase exit:* "what time is it there" resolves through clef + clairic with no LLM deciding anything.
+
+## Phase 4 — Extraction and clarification
+
+- [ ] **W4.1** Clairic body builder with `reference_date` and pass-aware cost — verify: docs invoice fixture returns `INV-2291`, `2026-10-02`, 1080, and `po_number` unusable.
+- [ ] **W4.2** answer normalisation to `{value, null_probability, confidence, span}` — verify: one test per answer family (text, number, date, list, null).
+- [ ] **W4.3** one unusable field → template question — verify: `pytest -k single_missing` asserts no tool call is emitted.
+- [ ] **W4.4** two or more unusable fields → renderer call — verify: `pytest -k multiple_missing` asserts exactly one `next_call` and no tool call.
+
+*Phase exit:* a missing argument produces a question, never a guessed value.
+
+## Phase 5 — Gate and creative window
+
+- [ ] **W5.1** per-turn authorisation, single-use — verify: `pytest tests/test_gate.py` refuses an unauthorised call and allows the second attempt with `gate.bypassed` logged.
+- [ ] **W5.2** forced `tool_choice` that leaves `tools` and `messages` untouched — verify: `test_creative.py` byte-compares the request minus `tool_choice`.
+- [ ] **W5.3** provider rejects forced choice → narrow `tools` once and log `creative.forced_tools_narrowed` — verify: a mocked 400 produces one retry with a single tool.
+
+*Phase exit:* the LLM can write a command but cannot choose which tool runs.
+
+## Phase 6 — Explainability
+
+- [ ] **W6.1** decision ring buffer, last 20 per session — verify: 25 decisions leave 20, newest first.
+- [ ] **W6.2** `/planner` renders decisions plus spend against caps — verify: three turns then `/planner` shows three entries with probabilities, tool, class, fields, path and cost.
+
+*Phase exit:* a wrong turn can be explained from the session without a debugger.
+
+## Phase 7 — Integration and invariants
+
+- [ ] **W7.1** end-to-end suite gated on `CLOUDFLARE_API_TOKEN` + `S1P_ACCOUNT_ID` — verify: three cases (clock, creative command, greeting) pass live.
+- [ ] **W7.2** cache invariants — verify: `pytest tests/test_cache_invariants.py` proves render is byte-identical, extract never calls `next_call`, and `messages` is never mutated.
+
+*Phase exit:* live turns work and the cache claims are tested rather than asserted.
+
+## Phase 8 — Deferred successor (not v1)
+
+- [ ] **W8.1** `vendor/liquid.py` for Liquid's `/v1/systemone` extraction types — verify: `pytest -k liquid` maps `text`/`number`/`date` answers into the same normalised shape.
+- [ ] **W8.2** README section on switching the extraction vendor — verify: documented setting change produces a Liquid request in a mocked test.
+
+## Definition of done
+
+A user can `hermes plugins install jmsunseri/system-one-planner`, point the decision block at a
+`/v1/systemone` endpoint and the extraction block at a Cloudflare account, enable it, and every tool
+decision in their turns — top-level, subagent and cron — is made by clef + clairic; the LLM authors
+payloads and prose; `/planner` explains each decision; disabling the plugin restores stock Hermes
+with no residue.
+
+## Blockers
+
+- Repo `jmsunseri/system-one-planner` exists (verified empty on 2026-12-07) — no further blocker for W0.
+- Extraction credential: a Cloudflare account ID and Workers AI token must exist before W1.2 and
+  W7.1. The decision credential already exists (`SYSTEM_ONE_API_KEY`, verified same value as
+  `OLLAMA_API_KEY`).

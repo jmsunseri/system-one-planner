@@ -1,0 +1,89 @@
+name: system-one-planner
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: >-
+  Every tool decision — whether a tool is needed, which tool, and what its arguments are — is made by
+  System One models. clef decides over /v1/systemone; clairic extracts arguments on Cloudflare Workers
+  AI. The LLM is kept for generated payloads and prose only.
+author: jmsunseri
+license: MIT
+homepage: https://github.com/jmsunseri/system-one-planner
+requires_hermes: ">=0.23"
+tags: [system-one, routing, decision-models, cloudflare]
+provides_tools: []
+provides_middleware:
+  - llm_execution
+config_schema:
+  decision_base_url:
+    type: str
+    default: "https://ollama.com"
+    label: Decision endpoint
+    description: "Any server implementing the System One contract at /v1/systemone."
+  decision_model:
+    type: str
+    default: "clef:27b"
+    label: Decision model
+  decision_usd_per_mtok:
+    type: float
+    default: 0.042
+    label: Decision price (USD per 1M input tokens)
+  decision_api_key:
+    type: secret
+    env: SYSTEM_ONE_API_KEY
+    label: Decision key
+    description: "Blank uses SYSTEM_ONE_API_KEY."
+  extraction_account_id:
+    type: str
+    default: ""
+    label: Cloudflare account ID (clairic)
+  extraction_api_token:
+    type: secret
+    env: CLOUDFLARE_API_TOKEN
+    label: Cloudflare Workers AI token
+  extraction_model:
+    type: str
+    default: clairic
+    label: Extraction model
+  extraction_usd_per_mtok:
+    type: float
+    default: 0.10
+    label: Extraction price (USD per 1M input tokens)
+  total_cap_usd:
+    type: float
+    default: 5.0
+    label: Total spend cap (USD)
+    description: "-1 = no cap, 0 = block all calls."
+  daily_cap_usd:
+    type: float
+    default: 0.5
+    label: Daily spend cap (USD)
+  per_call_cap_usd:
+    type: float
+    default: 0.05
+    label: Per-call cap (USD)
+  max_iterations:
+    type: int
+    default: 6
+    label: Planner iterations per turn
+  state_max_results:
+    type: int
+    default: 6
+    label: Tool results kept in state
+  state_max_tool_chars:
+    type: int
+    default: 2000
+    label: Characters kept per tool result
+  p_null_threshold:
+    type: float
+    default: 0.15
+    label: Extraction null threshold
+  min_confidence:
+    type: float
+    default: 0.50
+    label: Extraction confidence floor
+  clarify_with:
+    type: str
+    default: auto
+    choices: [auto, template, renderer]
+    label: Clarify with
