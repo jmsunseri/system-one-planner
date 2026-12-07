@@ -143,9 +143,14 @@ def test_an_opaque_tool_goes_straight_to_the_creative_window():
 
 
 def test_low_confidence_falls_through():
-    result, nxt = run(planner(clef("time", confidence=0.3)), request(), **CTX)
+    result, nxt = run(planner(clef("time", confidence=0.05)), request(), **CTX)
     assert result == "llm-response"
-    assert len(nxt.calls) == 1
+
+
+def test_an_obvious_choice_from_a_twenty_way_question_is_confident_enough():
+    """clef answers ~0.20 for "what time is it" -> terminal. A floor of 0.5 silenced every turn."""
+    result, nxt = run(planner(clef("time", confidence=0.20)), request(), **CTX)
+    assert result != "llm-response" and len(nxt.calls) == 0
 
 
 def test_an_invented_tool_name_falls_through():

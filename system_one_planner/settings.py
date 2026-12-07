@@ -11,6 +11,8 @@ from typing import Any, Callable, Mapping
 
 from . import echo
 
+MIN_TOOL_CONFIDENCE = 0.15
+
 CONFIG_KEYS = (
     "decision_base_url",
     "decision_model",
@@ -37,6 +39,7 @@ CONFIG_KEYS = (
     "echo_max_chars",
     "p_null_threshold",
     "min_confidence",
+    "min_tool_confidence",
     "clarify_with",
 )
 
@@ -90,6 +93,7 @@ class Settings:
     echo_max_chars: int
     p_null_threshold: float
     min_confidence: float
+    min_tool_confidence: float
     clarify_with: str
     tool_overrides: Mapping[str, Any]
 
@@ -195,6 +199,10 @@ def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settin
         echo_max_chars=_int(cfg, "echo_max_chars", echo.ECHO_MAX_CHARS),
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
+        # Confidence in *which* tool. A 20-way choice is calibrated far lower than a yes/no judge:
+        # clef answers 0.20 for an obvious "what time is it" -> terminal, so a floor of 0.5 would
+        # silence the planner on every turn. Extraction keeps its own, much stricter floor.
+        min_tool_confidence=_num(cfg, "min_tool_confidence", MIN_TOOL_CONFIDENCE),
         clarify_with=clarify_mode,
         tool_overrides=_table(cfg, "tool_overrides"),
     )

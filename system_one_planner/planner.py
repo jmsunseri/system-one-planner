@@ -32,7 +32,7 @@ from .vendor import cloudflare, liquid, systemone
 logger = logging.getLogger(__name__)
 
 PLANNER_API_MODE = "chat_completions"
-MIN_TOOL_CONFIDENCE = 0.5
+MIN_TOOL_CONFIDENCE = 0.15  # kept for callers with no settings; the live value is settings.min_tool_confidence
 CHARS_PER_TOKEN = 3.5
 
 DecideFn = Callable[[str, Mapping[str, str], settings_mod.Settings], Mapping[str, Any]]
@@ -196,7 +196,7 @@ class Planner:
                 return assistant_response(model=turn.model, content=answer)
             return self._render(next_call, request, turn, decision=decision, cost=cost,
                                 note="no tool needed")
-        if decision.confidence < MIN_TOOL_CONFIDENCE:
+        if decision.confidence < settings.min_tool_confidence:
             return self._render(next_call, request, turn, decision=decision, cost=cost,
                                 note=f"low confidence {decision.confidence:.2f}")
         plan = plans.get(str(decision.tool))

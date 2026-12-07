@@ -136,6 +136,14 @@ config_schema:
     type: float
     default: 0.15
     label: Extraction null threshold
+  min_tool_confidence:
+    type: float
+    default: 0.15
+    label: Tool-choice confidence floor
+    description: >-
+      How sure the decision model must be about *which* tool before the planner acts on its own.
+      Keep this well below min_confidence: a choice among twenty tools is calibrated low (clef
+      answers about 0.20 for an obvious command), while extraction confidence lives near 1.0.
   min_confidence:
     type: float
     default: 0.50

@@ -242,10 +242,10 @@ def test_a_low_confidence_tool_choice_leaves_the_model_free():
     from system_one_planner.gate import Gate
 
     gate = Gate()
-    # needs_tool is high, but the tool choice is 0.19 — below min_confidence, so the planner has no opinion.
+    # needs_tool is high, but the tool choice is 0.05 — below the tool-choice floor, so the planner has no opinion.
     uncertain = lambda state, criteria, cfg: {"answers": {
         "needs_tool": {"type": "noul", "noul": 0.99},
-        "tool": {"type": "choice", "choice": "time", "confidence": 0.19},
+        "tool": {"type": "choice", "choice": "time", "confidence": 0.05},
     }}
     planner(gate=gate, decide_fn=uncertain).on_llm_execution(request("build me a package"), Next(), **CTX)
     assert gate.claimed("s1", "t1") is False

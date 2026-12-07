@@ -185,9 +185,12 @@ def main() -> int:
     parser.add_argument("--task", required=True)
     parser.add_argument("--arm", required=True, choices=sorted(PROFILES))
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--profile", help="profile for the on arm (default bench-on)")
     args = parser.parse_args()
 
     task = next(t for t in TASKS if t["id"] == args.task)
+    if args.profile and args.arm == "on":
+        PROFILES["on"] = args.profile
     profile = PROFILES[args.arm]
     workdir = WORK / f"{args.task}-{args.arm}-{args.repeat}"
     if workdir.exists():

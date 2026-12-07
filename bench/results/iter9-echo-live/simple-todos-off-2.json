@@ -1,0 +1,27 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 25.2,
+  "turn_seconds": 19.18,
+  "exit_code": 0,
+  "input_tokens": 88049,
+  "output_tokens": 2536,
+  "cache_read_tokens": 83008,
+  "api_calls": 4,
+  "session_id": "local-7ddeba319cff3d2033a5d319c614c99ba0ec4a17605f6c355c80c0c9ba33432f",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1605
+  },
+  "stdout_tail": [
+    "    doesn't exist on disk; run.py only creates it during a benchmark run",
+    "",
+    "Two things worth flagging. First, this exact prompt is itself a task in the repo at bench/tasks.json:45, and the recorded prior answers all landed on the same conclusion: zero real TODOs. Second, those older result files report raw counts of 12, 15 and 18, so the tree has grown since they were recorded \u2014 the current number is 20 lines. If your intent is cleanup targets, the answer is nothing to remove."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-off-2"
+}
