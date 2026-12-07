@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 3,
+  "profile": "bench-on",
+  "seconds": 55.1,
+  "turn_seconds": 44.35,
+  "model_turns": 10,
+  "tool_runs": 9,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 20825,
+  "output_tokens": 2123,
+  "cache_read_tokens": 192922,
+  "api_calls": 10,
+  "session_id": "local-1d53f1c206169d5b49450c9d75af64b0a8b87055e002cea83204a5d30662f062",
+  "planner_calls": 6,
+  "planner_usd": 0.00040273,
+  "outcome": {
+    "answer_chars": 6644,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "8 passed in 0.37s"
+  },
+  "stdout_tail": [
+    "Session:        local-1d53f1c206169d5b49450c9d75af64b0a8b87055e002cea83204a5d30662f062",
+    "Duration:       48s",
+    "Messages:       20 (1 user, 18 tool calls)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-3"
+}

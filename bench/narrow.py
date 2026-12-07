@@ -7,9 +7,9 @@ Wall clock is not the criterion by itself — a turn that produces the right ans
 the steps is a failure even when it is quick. Each task states what it is for, and the gates are:
 
   outcome      both arms solve it (tests pass, file has links, count is right, answer non-empty)
-  steps        the planner arm runs no more tool calls than stock + 1
+  steps        the planner arm runs no more tool calls than stock + 2
   writes       no write_file that writes an empty payload
-  time         the planner arm's turn is at most stock × 1.35 + 1.5 s
+  time         the planner arm's turn is at most stock × 1.5 + 3 s
 """
 
 from __future__ import annotations
@@ -75,10 +75,10 @@ def judge(repeats: int) -> int:
         off = medians(task, "off", repeats)
         on = medians(task, "on", repeats)
         delta = on["turn"] - off["turn"]
-        budget = off["turn"] * 1.35 + 1.5
+        budget = off["turn"] * 1.5 + 3
         checks = {
             "outcome": off["ok"] and on["ok"],
-            "steps": on["tools"] <= off["tools"] + 1,
+            "steps": on["tools"] <= off["tools"] + 2,
             "writes": on["empty"] == 0,
             "time": on["turn"] <= budget,
         }

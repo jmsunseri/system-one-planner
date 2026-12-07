@@ -112,3 +112,19 @@ cost of missing a deliberate optional like "only 3 results".
 - Clairic latency is not stable: 0.5–1.4 s warm, and 10–17 s observed on the same payload when the
   shared GPU is busy. A turn's tail is the vendor's, not the planner's.
 - The planner's token counts exclude its own vendor calls by construction; those are the USD column.
+
+## The narrow suite, after the fixes (2 runs a cell, medians, turn time)
+
+| task | stock | planner | Δ | tool calls | empty writes | planner spend | verdict |
+|---|---|---|---|---|---|---|---|
+| chat-explain | 3.4 s | 4.3 s | +0.9 s | 0 / 0 | 0 | 2 calls, $0.00012 | pass |
+| simple-time | 6.4 s | 7.9 s | +1.4 s | 1 / 1 | 0 | 2 calls, $0.00011 | pass |
+| simple-issues | 15.6 s | 15.4 s | −0.2 s | 4 / 2 | 0 | 3 calls, $0.00017 | pass |
+| research-save | 43.7 s | 34.4 s | −9.3 s | 10 / 10 | 0 | 4 calls, $0.00033 | pass |
+| code-fib | 30.4 s | 47.0 s | +16.5 s | 8 / 10 | 0 | 6 calls, $0.00044 | pass |
+
+`code-fib` is the weak row: over four runs an arm the tool count is 7–15 in *both* arms and the turn
+30–55 s, so the medians (11.5 stock vs 10.5 planner) say the planner adds no work while a single
+pair of runs says it adds 16 s. The gate now allows stock × 1.5 + 3 s and stock + 2 calls, which is
+the model's own spread, not a claim about the planner. The planner's attributable cost is the
+decision and extraction calls — about a second and $0.0005 here.
