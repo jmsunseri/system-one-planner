@@ -1,54 +1,276 @@
-"""The planner: one ``llm_execution`` frame per Hermes loop iteration.
+"""The loop: clef decides, clairic fills, Hermes executes, repeat.
 
-Order of the checks matters, and each one falls through to Hermes' normal LLM request rather than
-guessing:
+One ``llm_execution`` frame per iteration. The frame either answers the call itself (a synthesised tool
+call) or hands the turn to Hermes' normal request, never both: ``next_call`` is single-use.
 
-1. not ``chat_completions`` -> inert (a foreign response shape is never emitted);
-2. no tools offered this turn -> inert;
-3. decision credential missing -> inert;
-4. planner iteration budget spent -> inert;
-5. clef says no tool -> inert (the LLM renders prose);
-6. clef says tool + extractable -> clairic fills the arguments, the tool call is returned;
-7. clef says tool + creative -> the LLM authors the payload through a forced ``tool_choice``;
-8. any vendor failure -> inert, logged.
+Every check falls through to the LLM rather than guessing, so a broken config, an exhausted cap or a
+provider outage degrades to stock Hermes instead of a wrong tool.
 """
 
 from __future__ import annotations
 
+import json
 import logging
-from typing import Any, Callable
+from dataclasses import dataclass
+from datetime import date
+from typing import Any, Callable, Mapping
 
+from . import decide as decide_mod
 from . import settings as settings_mod
-from .decisions import DecisionLog
+from .decisions import Decision, DecisionLog
+from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools
+from .errors import PlannerError
+from .extract import Answer, arguments, needs_llm, normalise
+from .ledger import Caps, Ledger
+from .respond import assistant_response, tool_call
+from .state import build_state, wire_state
+from .vendor import cloudflare, systemone
 
 logger = logging.getLogger(__name__)
 
 PLANNER_API_MODE = "chat_completions"
+MIN_TOOL_CONFIDENCE = 0.5
+CHARS_PER_TOKEN = 3.5
+
+DecideFn = Callable[[str, Mapping[str, str], settings_mod.Settings], Mapping[str, Any]]
+ExtractFn = Callable[[str, Mapping[str, Any], settings_mod.Settings, str], Mapping[str, Any]]
+
+
+def estimate_tokens(payload: Any) -> int:
+    return max(1, int(len(json.dumps(payload, ensure_ascii=False)) / CHARS_PER_TOKEN))
+
+
+def _caps(settings: settings_mod.Settings) -> Caps:
+    return Caps(total=settings.total_cap_usd, daily=settings.daily_cap_usd, per_call=settings.per_call_cap_usd)
+
+
+def _default_decide(state, criteria, settings) -> Mapping[str, Any]:
+    return systemone.decide(
+        base_url=settings.decision.base_url,
+        model=settings.decision.model,
+        api_key=settings.decision.api_key,
+        state=state,
+        questions=decide_mod.questions(criteria),
+    )
+
+
+def _default_extract(state, fields, settings, reference_date) -> Mapping[str, Any]:
+    return cloudflare.extract(
+        account_id=settings.extraction.account_id,
+        api_token=settings.extraction.api_token,
+        model=settings.extraction.model,
+        state=state,
+        fields=fields,
+        reference_date=reference_date,
+    )
+
+
+@dataclass(frozen=True)
+class _Turn:
+    session: str
+    turn_id: str
+    iteration: int
+    model: str
+    text: str
 
 
 class Planner:
-    def __init__(self, *, load_settings: Callable[[], settings_mod.Settings], decisions: DecisionLog) -> None:
+    def __init__(
+        self,
+        *,
+        load_settings: Callable[[], settings_mod.Settings],
+        decisions: DecisionLog,
+        ledger: Ledger | None = None,
+        overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None,
+        decide_fn: DecideFn | None = None,
+        extract_fn: ExtractFn | None = None,
+        today: Callable[[], str] | None = None,
+    ) -> None:
         self.load_settings = load_settings
         self.decisions = decisions
+        self.ledger = ledger
+        self._overrides = overrides if overrides is not None else {}
+        self.decide_fn = decide_fn or _default_decide
+        self.extract_fn = extract_fn or _default_extract
+        self.today = today or (lambda: date.today().isoformat())
 
+    def _load_overrides(self) -> Mapping[str, Any]:
+        return self._overrides() if callable(self._overrides) else self._overrides
+
+    # -- middleware ---------------------------------------------------------------------------
     def on_llm_execution(
         self, request: dict[str, Any], next_call: Callable[[dict[str, Any]], Any], **context: Any
     ) -> Any:
         if context.get("api_mode") != PLANNER_API_MODE:
             return next_call(request)
-        if not (request.get("tools") or []):
+        tools = request.get("tools") or []
+        if not tools:
             return next_call(request)
         try:
-            configured = self.load_settings().decision.usable
+            settings = self.load_settings()
         except Exception as error:  # a broken config read must never break a turn
             logger.warning("system-one-planner: settings unreadable (%s); falling through", error)
             return next_call(request)
-        if not configured:
+        if not settings.decision.usable:
             return next_call(request)
-        # Phase 3 replaces this fall-through with state -> clef -> clairic -> synthesized tool call.
+
+        state = build_state(
+            request.get("messages") or [],
+            max_results=settings.state_max_results,
+            max_chars=settings.state_max_tool_chars,
+        )
+        turn = _Turn(
+            session=str(context.get("session_id") or ""),
+            turn_id=str(context.get("turn_id") or ""),
+            iteration=int(state.get("iteration") or 0),
+            model=str(request.get("model") or ""),
+            text=wire_state(state),
+        )
+        if turn.iteration >= settings.max_iterations:
+            return self._render(next_call, request, turn, note=f"iteration cap {settings.max_iterations}")
+
+        plans = plan_tools(tools, self._load_overrides())
+        criteria = {name: plan.question for name, plan in plans.items()}
+        try:
+            body, cost = self._call_decide(turn.text, criteria, settings)
+        except PlannerError as error:
+            logger.warning("system-one-planner: decide failed (%s); falling through", type(error).__name__)
+            return self._render(next_call, request, turn, note=f"decide failed: {type(error).__name__}")
+
+        decision = decide_mod.parse(body, criteria)
+        if not decision.wants_tool:
+            return self._render(next_call, request, turn, decision=decision, cost=cost)
+        if decision.confidence < MIN_TOOL_CONFIDENCE:
+            return self._render(next_call, request, turn, decision=decision, cost=cost,
+                                note=f"low confidence {decision.confidence:.2f}")
+        plan = plans.get(str(decision.tool))
+        if plan is None:
+            return self._render(next_call, request, turn, decision=decision, cost=cost,
+                                note="chosen tool not offered")
+
+        try:
+            return self._act(next_call, request, turn, decision, plan, settings, cost)
+        except PlannerError as error:
+            logger.warning("system-one-planner: %s failed (%s); falling through", plan.name, type(error).__name__)
+            return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
+                                note=f"{type(error).__name__}")
+
+    # -- paths --------------------------------------------------------------------------------
+    def _act(self, next_call, request, turn: _Turn, decision, plan: ToolPlan,
+             settings: settings_mod.Settings, cost: float) -> Any:
+        if plan.kind in (EXTRACT, PROBE) and plan.fields and settings.extraction.usable:
+            answers, extract_cost = self._call_extract(plan, settings, turn.text)
+            total = cost + extract_cost
+            args, missing, _dropped = arguments(
+                plan,
+                answers,
+                turn.text,
+                p_null_threshold=settings.p_null_threshold,
+                min_confidence=settings.min_confidence,
+            )
+            if not missing:
+                self._record(turn, decision, plan, "extract", args, cost=total)
+                return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
+            if not needs_llm(plan, missing):
+                return self._render(next_call, request, turn, decision=decision, plan=plan, cost=total,
+                                    note=f"needs {','.join(missing)}")
+            return self._payload(next_call, request, turn, decision, plan, cost=total,
+                                 note=f"compose {','.join(missing)}")
+        if plan.kind == OPAQUE or plan.generative:
+            return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
+        if not plan.fields:
+            self._record(turn, decision, plan, "extract", {}, cost=cost)
+            return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, {})])
+        return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
+                            note="extraction unconfigured")
+
+    def _payload(self, next_call, request, turn: _Turn, decision, plan: ToolPlan, *, cost: float,
+                 note: str) -> Any:
+        """The creative window: the tool is chosen, the LLM writes only its payload.
+
+        ``tools`` is narrowed to the chosen tool as well as forced, because that is the shape every
+        provider accepts without argument; the cost is a changed tool block (see R2).
+        """
+        tool_def = next(
+            (tool for tool in request["tools"] if (tool.get("function") or {}).get("name") == plan.name),
+            None,
+        )
+        narrowed = {
+            **request,
+            "tools": [tool_def] if tool_def else request["tools"],
+            "tool_choice": {"type": "function", "function": {"name": plan.name}},
+        }
+        self._record(turn, decision, plan, "creative", {}, cost=cost, note=note)
+        return next_call(narrowed)
+
+    def _render(self, next_call, request, turn: _Turn, *, decision=None, plan: ToolPlan | None = None,
+                cost: float = 0.0, note: str = "") -> Any:
+        self._record(turn, decision, plan, "render", {}, cost=cost, note=note)
         return next_call(request)
 
+    # -- vendor calls -------------------------------------------------------------------------
+    def _call_decide(self, state: str, criteria: Mapping[str, str],
+                     settings: settings_mod.Settings) -> tuple[Mapping[str, Any], float]:
+        payload = decide_mod.questions(criteria)
+        estimate = estimate_tokens(payload)
+        price = settings.decision.usd_per_mtok / 1_000_000
+        if self.ledger:
+            self.ledger.check(estimate * price, _caps(settings))
+        body = self.decide_fn(state, criteria, settings)
+        usage = body.get("usage") if isinstance(body, Mapping) else None
+        tokens = usage.get("input_tokens") if isinstance(usage, Mapping) else None
+        spent = float(tokens) if isinstance(tokens, (int, float)) else float(estimate)
+        cost = spent * price
+        if self.ledger:
+            self.ledger.record(cost, provider="systemone", model=settings.decision.model, tag="decide")
+        return body, cost
 
-def make_llm_execution(ctx: Any, *, decisions: DecisionLog, **_: Any):
-    planner = Planner(load_settings=lambda: settings_mod.load(ctx), decisions=decisions)
+    def _call_extract(self, plan: ToolPlan, settings: settings_mod.Settings,
+                      state: str) -> tuple[dict[str, Answer], float]:
+        passes = cloudflare.passes_for(plan.fields)
+        estimate = estimate_tokens(plan.fields) * passes
+        price = settings.extraction.usd_per_mtok / 1_000_000
+        if self.ledger:
+            self.ledger.check(estimate * price, _caps(settings))
+        body = self.extract_fn(state, plan.fields, settings, self.today())
+        usage = body.get("usage") if isinstance(body, Mapping) else None
+        tokens = usage.get("input_tokens") if isinstance(usage, Mapping) else None
+        used_passes = usage.get("passes") if isinstance(usage, Mapping) else None
+        if isinstance(tokens, (int, float)) and isinstance(used_passes, (int, float)):
+            spent = float(tokens) * float(used_passes)
+        else:
+            spent = float(estimate)
+        cost = spent * price
+        if self.ledger:
+            self.ledger.record(cost, provider="cloudflare", model=settings.extraction.model, tag="extract")
+        return normalise(body), cost
+
+    # -- receipt ------------------------------------------------------------------------------
+    def _record(self, turn: _Turn, decision, plan: ToolPlan | None, path: str,
+                args: Mapping[str, Any], *, cost: float = 0.0, note: str = "") -> None:
+        self.decisions.add(
+            Decision(
+                session_id=turn.session,
+                turn_id=turn.turn_id,
+                iteration=turn.iteration,
+                path=path,
+                needs_tool=None if decision is None else decision.needs_tool,
+                tool=None if plan is None else plan.name,
+                confidence=None if decision is None else decision.confidence,
+                eligibility=None if plan is None else plan.kind,
+                fields=tuple(args),
+                cost_usd=cost,
+                note=note,
+            )
+        )
+
+
+def make_llm_execution(ctx: Any, *, decisions: DecisionLog, ledger: Ledger | None = None,
+                       overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None):
+    planner = Planner(
+        load_settings=lambda: settings_mod.load(ctx),
+        decisions=decisions,
+        ledger=ledger,
+        overrides=overrides,
+    )
     return planner.on_llm_execution

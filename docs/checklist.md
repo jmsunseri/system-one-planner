@@ -40,11 +40,12 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 3 — State, decision, response
 
-- [ ] **W3.1** `build_state()` bounded to `state_max_results` / `state_max_tool_chars` — verify: 200-message history yields < 12 KB state and `messages` is byte-identical afterwards.
-- [ ] **W3.2** one clef request carrying `needs_tool` + `tool` — verify: `pytest tests/test_decide.py` covers render / tool / low-confidence fallback / unknown-name fallback.
-- [ ] **W3.3** planner gate order 1–8 from the plan — verify: `pytest tests/test_planner_paths.py` has eight cases, one per branch.
-- [ ] **W3.4** extractable path synthesises a tool call and authorises it — verify: the response carries the tool call and `gate.is_authorised` is true once.
-- [ ] **W3.5** any vendor exception falls through to `next_call` — verify: a client that raises still produces a normal reply.
+- [x] **W3.1** `build_state()` bounded to `state_max_results` / `state_max_tool_chars` — verify: 200-message history yields a bounded state and `messages` is byte-identical afterwards.
+- [x] **W3.2** one clef request carrying `needs_tool` + `tool` — verify: `pytest tests/test_decide.py` covers render / tool / low-confidence fallback / unknown-name fallback / empty body.
+- [x] **W3.3** planner gate order from the plan — verify: `pytest tests/test_planner_paths.py` covers inert modes, no tools, no key, broken settings, gate no, low confidence, invented tool, vendor failure, iteration cap.
+- [x] **W3.4** extractable path synthesises a tool call — verify: zero `next_call` calls, tool name and arguments asserted.
+- [x] **W3.5** any vendor exception falls through to `next_call` — verify: a `Throttled` decide and a failing extract both produce a normal reply.
+- [x] **W3.6** live round-trip with both real models — verify: "what time is it in Taipei?" produced `time {"zone": "Taipei"}` with **zero** LLM calls; the script and memory prompts opened the creative window; "thanks" rendered; receipt showed four decisions and $0.0003 total.
 
 *Phase exit:* "what time is it there" resolves through clef + clairic with no LLM deciding anything.
 

@@ -82,6 +82,14 @@ Read these before writing code; each one changes a design choice.
     finds no extraction model. `~/.hermes/.env` has no `CLOUDFLARE_API_TOKEN` and no
     `CLOUDFLARE_ACCOUNT_ID`, and there is no wrangler config on disk. So: **reuse that config
     verbatim for the decision block; the extraction block needs a new credential.**
+13. **Both models read one rendered string, not the state object.** Clairic rejects an object state
+    ("Type mismatch of '/state', 'string' not in 'object'", HTTP 422), and clef's gate is measurably
+    worse on the same content as an object: `needs_tool` 0.20 for "write a python script…" sent as a
+    dict against 0.96 as text. The gate wording was chosen by measurement on 2026-12-07 over eight
+    prompts and four phrasings: "Does `request` ask for an action one of the criteria tools can
+    perform? Yes for any read, write, run, fetch or store action. No for chat, opinions or
+    explanations." scored 8/8 with the widest margins (0.01–0.03 chat, 0.96–0.98 action); the original
+    wording scored 7/8.
 
 
 ---

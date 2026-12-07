@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 DEFAULT_CREDENTIALS_FILE = "~/.config/system-one-planner/credentials.json"
+DEFAULT_OVERRIDES_FILE = "~/.config/system-one-planner/tools.json"
 
 CONFIG_KEYS = (
     "decision_base_url",
@@ -19,6 +20,7 @@ CONFIG_KEYS = (
     "decision_usd_per_mtok",
     "decision_api_key",
     "credentials_file",
+    "overrides_file",
     "extraction_account_id",
     "extraction_api_token",
     "extraction_model",
@@ -72,6 +74,7 @@ class Settings:
     p_null_threshold: float
     min_confidence: float
     clarify_with: str
+    overrides_file: str
 
     @property
     def caps(self) -> tuple[float, float, float]:
@@ -152,6 +155,7 @@ def from_mapping(
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
         clarify_with=_text(cfg, "clarify_with", "auto"),
+        overrides_file=_text(cfg, "overrides_file", DEFAULT_OVERRIDES_FILE),
     )
 
 

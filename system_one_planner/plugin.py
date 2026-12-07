@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from .decisions import Decision, DecisionLog
+from .derive import load_overrides
 from .ledger import Caps, Ledger
 from .planner import make_llm_execution
+from .settings import DEFAULT_OVERRIDES_FILE
 
 logger = logging.getLogger(__name__)
 
@@ -41,10 +43,28 @@ def make_planner_command(decisions: DecisionLog, ledger: Ledger, ctx: Any):
     return handler
 
 
+def _overrides_loader(ctx: Any):
+    """Re-read the exception list per turn, so adding a tool needs no restart."""
+
+    def load() -> dict[str, Any]:
+        from . import settings as settings_mod
+
+        try:
+            path = settings_mod.load(ctx).overrides_file or DEFAULT_OVERRIDES_FILE
+        except Exception:
+            path = DEFAULT_OVERRIDES_FILE
+        return load_overrides(path)
+
+    return load
+
+
 def register(ctx: Any) -> None:
     decisions = DecisionLog()
     ledger = Ledger(_ledger_path())
-    ctx.register_middleware("llm_execution", make_llm_execution(ctx, decisions=decisions))
+    ctx.register_middleware(
+        "llm_execution",
+        make_llm_execution(ctx, decisions=decisions, ledger=ledger, overrides=_overrides_loader(ctx)),
+    )
     ctx.register_command(
         "planner",
         make_planner_command(decisions, ledger, ctx),

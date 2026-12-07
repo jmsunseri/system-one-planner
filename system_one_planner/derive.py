@@ -37,6 +37,7 @@ class ToolPlan:
     kind: str
     question: str
     fields: Mapping[str, dict[str, Any]] = field(default_factory=dict)
+    required: tuple[str, ...] = ()
     extractable: tuple[str, ...] = ()
     generative: tuple[str, ...] = ()
     opaque: tuple[str, ...] = ()
@@ -162,6 +163,7 @@ def plan_tool(tool: Mapping[str, Any], override: Mapping[str, Any] | None = None
         kind=kind,
         question=first_sentence(str(function.get("description") or name)),
         fields=fields,
+        required=tuple(sorted(required)),
         extractable=tuple(extractable),
         generative=tuple(generative),
         opaque=tuple(opaque),

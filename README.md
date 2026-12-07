@@ -63,5 +63,8 @@ so the cap check estimates `state_tokens × text_fields` before sending.
 
 ## Status
 
-Phase 0–1: plugin scaffold, clef and clairic clients, spend ledger, response synthesis. The decision
-path itself lands in Phase 3 of the plan; until then the middleware proves the seam and falls through.
+Phases 0–3: plugin scaffold, clef and clairic clients, spend ledger, derivation, and the decision
+loop. Live on 2026-12-07: a time request resolved through clef + clairic with **zero LLM calls**; a
+script request and a memory request opened the creative window instead of inventing their payloads;
+a greeting rendered. Next: the `tool_execution` gate (Phase 5), clarification (Phase 4), and the
+`/planner` receipt polish.
