@@ -1,0 +1,27 @@
+{
+  "task": "research-version",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 18.0,
+  "turn_seconds": 11.96,
+  "exit_code": 0,
+  "input_tokens": 53296,
+  "output_tokens": 702,
+  "cache_read_tokens": 46998,
+  "api_calls": 3,
+  "session_id": "local-a47620f7f9c4314fa5d7183296d1dc10bdf9ca7d7d03d842ee29af4630129c3b",
+  "planner_calls": 3,
+  "planner_usd": 0.0002594,
+  "outcome": {
+    "answer_chars": 601
+  },
+  "stdout_tail": [
+    "- Releases index: https://github.com/NousResearch/hermes-agent/releases",
+    "",
+    "Notes on what the release says: it rolls up ~586 PRs merged since v0.23.5 into a stable release for the GitHub release (CLI/installers), Microsoft Store app, Docker and Hermes Cloud; full curated notes are deferred to v0.24.0. The only newer tags I saw are canary builds (e.g. v0.23.6+canary.20261204T064749Z), not stable."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-on-1"
+}

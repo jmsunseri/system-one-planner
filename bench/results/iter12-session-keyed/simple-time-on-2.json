@@ -1,0 +1,31 @@
+{
+  "task": "simple-time",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 18.6,
+  "turn_seconds": 7.84,
+  "model_turns": 2,
+  "tool_runs": 1,
+  "empty_writes": 0,
+  "model_tokens": 40048,
+  "exit_code": 0,
+  "input_tokens": 35097,
+  "output_tokens": 87,
+  "cache_read_tokens": 4864,
+  "api_calls": 2,
+  "session_id": "local-e0cd046e77b91aad117cd3545a45fe4c8b710280e19058e5895d9acd5eb2a4bb",
+  "planner_calls": 2,
+  "planner_usd": 0.00010613,
+  "outcome": {
+    "answer_chars": 553
+  },
+  "stdout_tail": [
+    "Session:        local-e0cd046e77b91aad117cd3545a45fe4c8b710280e19058e5895d9acd5eb2a4bb",
+    "Duration:       11s",
+    "Messages:       4 (1 user, 2 tool calls)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-time-on-2"
+}

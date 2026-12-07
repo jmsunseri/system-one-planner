@@ -117,14 +117,28 @@ cost of missing a deliberate optional like "only 3 results".
 
 | task | stock | planner | Δ | tool calls | empty writes | planner spend | verdict |
 |---|---|---|---|---|---|---|---|
-| chat-explain | 3.4 s | 4.3 s | +0.9 s | 0 / 0 | 0 | 2 calls, $0.00012 | pass |
-| simple-time | 6.4 s | 7.9 s | +1.4 s | 1 / 1 | 0 | 2 calls, $0.00011 | pass |
-| simple-issues | 15.6 s | 15.4 s | −0.2 s | 4 / 2 | 0 | 3 calls, $0.00017 | pass |
-| research-save | 43.7 s | 34.4 s | −9.3 s | 10 / 10 | 0 | 4 calls, $0.00033 | pass |
-| code-fib | 30.4 s | 47.0 s | +16.5 s | 8 / 10 | 0 | 6 calls, $0.00044 | pass |
+| chat-explain | 4.0 s | 5.1 s | +1.1 s | 0 / 0 | 0 | 1 call, $0.00005 | pass |
+| simple-time | 6.4 s | 8.6 s | +2.2 s | 1 / 1 | 0 | 2 calls, $0.00011 | pass |
+| simple-issues | 21.3 s | 11.6 s | −9.8 s | 6 / 2 | 0 | 2 calls, $0.00055 | pass |
+| research-save | 59.0 s | 32.4 s | −26.6 s | 14 / 9 | 0 | 4 calls, $0.00042 | pass |
+| code-fib | 33.5 s | 42.6 s | +9.1 s | 11 / 10 | 0 | 4 calls, $0.00032 | pass |
+
+**The turn that costs nothing.** A sixth shape is measured off-suite, because the suite tasks all need
+the model eventually: with `tool_overrides.terminal.args = {command: date}` (a tool with one canonical
+call), "what time is it" runs as
+
+```
+frame 1  clef → terminal, arguments from settings   (no model, no extractor)
+frame 2  clef → no tool  →  the tool's own output is the reply
+```
+
+Measured on `bench-echo`: **6.14 s, 0 input tokens, 0 output tokens, 1 tool run, 2 clef calls.** Stock
+answers the same question with one model turn and ~20k input tokens. Tokens are the only honest proof:
+a middleware-synthesised frame still increments `api_call_count` and writes an assistant row.
 
 `code-fib` is the weak row: over four runs an arm the tool count is 7–15 in *both* arms and the turn
-30–55 s, so the medians (11.5 stock vs 10.5 planner) say the planner adds no work while a single
-pair of runs says it adds 16 s. The gate now allows stock × 1.5 + 3 s and stock + 2 calls, which is
-the model's own spread, not a claim about the planner. The planner's attributable cost is the
-decision and extraction calls — about a second and $0.0005 here.
+30–55 s, so the medians say the planner adds no work while a single pair of runs can say it adds 16 s.
+The gate allows stock × 1.5 + 3 s and stock + 2 calls, which is the model's own spread, not a claim
+about the planner. The planner's attributable cost is the decision and extraction calls — about a
+second and $0.0005 here, and one decision per conversation rather than one per frame (Hermes issues a
+new turn id for every LLM execution, which made an earlier version re-ask on every frame).
