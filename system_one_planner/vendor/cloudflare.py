@@ -20,7 +20,8 @@ from . import http
 
 API_BASE = "https://api.cloudflare.com/client/v4/accounts/"
 MODEL_PREFIX = "@cf/cloudflare/"
-TIMEOUT_S = 20.0
+#: A three-field extraction took 17.1 s live on 2026-12-07, so 20 s is too tight for clairic.
+TIMEOUT_S = 45.0
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 
 Post = Callable[[str, bytes, dict[str, str], float], tuple[int, dict, bytes]]
@@ -126,8 +127,8 @@ def extract(
             last = Throttled(message or f"Cloudflare had no capacity (HTTP {status})")
         elif status in (401, 403):
             raise AuthError(f"Cloudflare rejected the token (HTTP {status})")
-        elif status == 400:
-            raise UnknownFieldKey(f"Cloudflare rejected the request: {message or 'unknown field spec'}")
+        elif status in (400, 422):
+            raise UnknownFieldKey(f"Cloudflare rejected the field spec: {message or 'unknown field option'}")
         else:
             raise PlannerError(f"Cloudflare returned HTTP {status}: {message or content[:200]!r}")
         if attempt == 0:

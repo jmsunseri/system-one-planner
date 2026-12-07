@@ -68,7 +68,12 @@ Read these before writing code; each one changes a design choice.
     `number`, `date`, `spans`, `box`, `boxes`, `choice` multiple); "not found" is a null value with a
     `found`-style flag, not `p_null`; 128 questions, 4.5 MB body. Different answer metadata, so the
     neutral layer normalises it rather than sharing a wire format.
-11. **The decision credential already exists on this machine and is not a Cloudflare one.**
+11. **Clairic's field vocabulary, established against the live endpoint on 2026-12-07.** `boolean`,
+    `number` (`decimals`), `list` (`items: "text"`) and `text` work as written. `enum` takes its
+    options in a key called **`enum`** — `options`, `values`, `choices` and `criteria` are all
+    rejected with HTTP 422 (`unknown options [...]`), and a bare `enum` fails with "enum values are
+    required". A three-field extraction took 17.1 s and four passes, so the client timeout is 45 s.
+12. **The decision credential already exists on this machine and is not a Cloudflare one.**
     `~/.hermes/config.yaml` has `plugins.entries.system-one.settings` = `provider: custom`,
     `base_url: https://ollama.com`, `model_name: clef:27b`, `usd_per_mtok: 0.042`; the key is
     `SYSTEM_ONE_API_KEY` in `~/.hermes/.env` (identical to `OLLAMA_API_KEY`, 57 chars — an Ollama

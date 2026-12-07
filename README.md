@@ -52,8 +52,11 @@ so the cap check estimates `state_tokens × text_fields` before sending.
 
 ## Limits worth knowing
 
-- Extraction types `object`, `oneOf`, nested arrays and free-form payloads are not extractable, so a
-  tool with those arguments is routed to the LLM path instead of being guessed.
+- Extraction types `object`, `oneOf`, nested arrays and free-form payloads are not extractable. Every
+  tool lands in one of three classes, derived from its schema: `EXTRACT` (25 of 60 built-ins — every
+  required argument is an enum, number, boolean, list or date), `PROBE` (28 — a required plain string,
+  so Clairic is asked and its grounding decides, demoting to the LLM when the value must be
+  composed), `OPAQUE` (7 — structured payloads such as `memory.operations`, written by the LLM).
 - The renderer keeps Hermes' full system prompt and tools; it is stopped from choosing a tool by a
   `tool_execution` gate, not by rewriting the request (rewriting would bust the prompt cache).
 - Design record, decision log and build checklist: [`docs/design.md`](docs/design.md).

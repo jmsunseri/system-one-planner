@@ -30,10 +30,11 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 2 — Derivation
 
-- [ ] **W2.1** `tool_criteria()` from the request's `tools` — verify: 68-tool fixture yields one entry per offered tool, none over 180 chars.
-- [ ] **W2.2** JSON Schema → Clairic fields (string/enum/date/number/boolean/list) — verify: table test over `tests/fixtures/tools.json`.
-- [ ] **W2.3** eligibility classes `EXTRACTABLE` / `CREATIVE` / `LLM_ONLY` — verify: `terminal` and `write_file` are `CREATIVE`, a nested-object tool is `LLM_ONLY`, a scalar-only tool is `EXTRACTABLE`.
-- [ ] **W2.4** per-tool `extraction` override wins over derivation — verify: a fixture tool with an override produces exactly the override's fields.
+- [x] **W2.1** `tool_criteria()` from the request's `tools` — verify: first sentence, 180-char cap, name fallback, dedupe, all tested.
+- [x] **W2.2** JSON Schema → Clairic fields (string/enum/date/number/boolean/list) — verify: table test per type, and the live endpoint confirmed `boolean`, `number`, `list` and `enum` (key `enum`, not `options`).
+- [x] **W2.3** eligibility classes `EXTRACT` / `PROBE` / `OPAQUE` — verify: 25 / 28 / 7 over the 60 real built-ins in `tests/test_derive_live.py`; `terminal`, `write_file`, `execute_code`, `browser_exec` are PROBE; `memory`, `todo_list`, `skill_manage`, `delegate_task` are OPAQUE.
+- [x] **W2.4** per-tool override wins over derivation — verify: `generative` forces PROBE, `fields` replaces the derived spec, `load_overrides` tolerates a missing or broken file.
+- [x] **W2.5** optional arguments never demote a tool, and a tool whose only payload is optional-and-structured is OPAQUE — verify: `time(timezone)` is EXTRACT, `todo_list(todos)` is OPAQUE, a no-argument tool is EXTRACT with no fields.
 
 *Phase exit:* any Hermes tool can be classified and turned into a question set with no hand-written list.
 
