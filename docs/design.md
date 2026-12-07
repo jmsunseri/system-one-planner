@@ -236,6 +236,9 @@ Read these before writing code; each one changes a design choice.
     hoped for: a child copies an explicit choice and is forgotten when it ends. Everything is
     in-memory, so a restart or `/new` returns to the default instead of surprising anyone with a
     setting they cannot see.
+    Measured once, in a clone profile: a child of an `off` conversation logged no vendor calls at all
+    while a child of an `on` conversation logged four decisions and four extractions inside its own
+    turn, so the inheritance is the mechanism and not the default wearing its coat.
 
 
 ---

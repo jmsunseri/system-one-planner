@@ -95,7 +95,7 @@ through Workers AI, and both are priced, capped and refused without touching the
   a reply that says "off" while the store says "on" fails.
 - [x] **W9.2** the choice is per conversation and the off path costs nothing — verify: `test_off_never_calls_a_decision_model` fails the fake decision callable if it runs, and
   `test_off_hands_the_request_down_untouched` compares the request bytes `next_call` received.
-- [x] **W9.3** subagents inherit the choice and are forgotten when they end — verify: `subagent_start`
+- [x] **W9.3** subagents inherit the choice and are forgotten when they end — verify: unit tests cover copy, forget and silence, and a live clone-profile delegation proved both halves against the spend ledger: with the parent `off`, a child turn (15:30:30–15:30:33) wrote **zero** rows while its neighbours sat at 15:29:58 and 15:31:04; with the parent `on`, a child turn (15:31:05–15:31:18, run synchronously while the parent was blocked) wrote eight rows inside its own window — four `decide` plus four `extract`. A child's session id is a timestamp id (`20261207_153105_b0b1f4`), not the parent's `local-…`, so the hook pairing is doing real work rather than matching by accident.
   copies an explicit parent choice, `subagent_stop` removes the child, and a parent that never chose
   leaves the child on the default rather than inventing an entry.
 
