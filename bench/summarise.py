@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "bench" / "results"
-ORDER = ["chat-explain", "research-version", "research-save", "code-fib", "search-todos"]
+ORDER = ["chat-explain", "simple-time", "simple-lines", "simple-todos", "simple-issues",
+         "research-version", "research-save", "code-fib", "search-todos"]
 ARMS = ["off", "on"]
 
 
@@ -45,7 +46,7 @@ def r_ok(check: dict) -> bool:
 
 def main() -> None:
     grouped = load()
-    print("| task | arm | runs | median wall clock | LLM calls | input tokens | output tokens | planner calls | planner cost | outcome |")
+    print("| task | arm | runs | median wall clock | LLM calls | input tokens | output tokens | planner calls | planner cost / run | outcome |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for task in ORDER:
         for arm in ARMS:
@@ -57,7 +58,7 @@ def main() -> None:
             tokens_in = statistics.median(r["input_tokens"] or 0 for r in records)
             tokens_out = statistics.median(r["output_tokens"] or 0 for r in records)
             planner_calls = statistics.median(r["planner_calls"] for r in records)
-            planner_usd = sum(r["planner_usd"] for r in records)
+            planner_usd = statistics.median(r["planner_usd"] for r in records)
             print(
                 f"| {task} | {arm} | {len(records)} | {seconds:g} s | {calls:g} | {tokens_in:,.0f} | "
                 f"{tokens_out:,.0f} | {planner_calls:g} | ${planner_usd:.6f} | {passed(records)} |"

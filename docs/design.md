@@ -239,6 +239,12 @@ Read these before writing code; each one changes a design choice.
     Measured once, in a clone profile: a child of an `off` conversation logged no vendor calls at all
     while a child of an `on` conversation logged four decisions and four extractions inside its own
     turn, so the inheritance is the mechanism and not the default wearing its coat.
+20. **The extractor reads a small, recent string.** Clairic is priced per input token per pass, and
+    `passes = 4n+1`, so handing it the whole rendered turn (up to 8,000 characters) made extraction
+    the expensive half of the loop. It now reads the request, the last thing the assistant said and
+    the last tool result — the three things a span can come from — capped by `extract_state_chars`.
+    Clef still reads the fuller state, because deciding whether work remains needs the shape of the
+    turn, not just its last line.
 
 
 ---

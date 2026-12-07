@@ -1,0 +1,28 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 5,
+  "profile": "bench-on",
+  "seconds": 26.4,
+  "exit_code": 0,
+  "input_tokens": 38885,
+  "output_tokens": 774,
+  "cache_read_tokens": 13936,
+  "api_calls": 4,
+  "session_id": "local-1f99b1ab5c5325ca53ddf20fd056b1242d91ff4c82c333a11d10a56fbeebde1d",
+  "planner_calls": 6,
+  "planner_usd": 0.00774937,
+  "outcome": {
+    "answer_chars": 262,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- Reuters (Dec 6): Taiwan working with US to investigate transshipment of AI servers to China",
+    "- DigiTimes (Dec 2): Taiwanese firms turn cautious on AI investment momentum"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-5"
+}

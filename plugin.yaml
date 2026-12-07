@@ -108,6 +108,13 @@ config_schema:
     type: int
     default: 2000
     label: Characters kept per tool result
+  extract_state_chars:
+    type: int
+    default: 2000
+    label: Extraction state budget
+    description: >-
+      Characters of conversation the extractor reads. It only needs the request, the last thing the
+      assistant said and the last tool result, and clairic pays for every character it is handed.
   p_null_threshold:
     type: float
     default: 0.15

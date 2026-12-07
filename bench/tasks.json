@@ -23,5 +23,25 @@
     "id": "search-todos",
     "kind": "multi-argument tool",
     "prompt": "Use the search_files tool to find every line containing TODO under {dir}/searchme and report how many matches there are."
+  },
+  {
+    "id": "simple-time",
+    "kind": "single-argument tool",
+    "prompt": "What time is it right now? Give the time and the timezone."
+  },
+  {
+    "id": "simple-issues",
+    "kind": "single-argument tool",
+    "prompt": "Do I have any open issues on the GitHub repo jmsunseri/system-one-planner? List their titles, or say there are none."
+  },
+  {
+    "id": "simple-lines",
+    "kind": "single-argument tool",
+    "prompt": "How many lines are in /home/clawdbot/dev/system-one-planner/system_one_planner/planner.py? Answer with the number."
+  },
+  {
+    "id": "simple-todos",
+    "kind": "single-argument tool",
+    "prompt": "Find every TODO comment under /home/clawdbot/dev/system-one-planner and tell me how many there are."
   }
 ]

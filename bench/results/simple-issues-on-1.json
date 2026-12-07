@@ -1,0 +1,26 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 30.4,
+  "exit_code": 0,
+  "input_tokens": 126932,
+  "output_tokens": 1247,
+  "cache_read_tokens": 105038,
+  "api_calls": 6,
+  "session_id": "local-eaa1558b4a4139a9ca2c040d6c138840242fb42e9dd6e1511f274b9ee9de8cee",
+  "planner_calls": 5,
+  "planner_usd": 0.00031874,
+  "outcome": {
+    "answer_chars": 324
+  },
+  "stdout_tail": [
+    "None. jmsunseri/system-one-planner has zero open issues (also zero open PRs, and zero issues/PRs in any state \u2014 the repo has never had one). Verified unauthenticated against the GitHub API: repo is public, has_issues true, open_issues_count 0.",
+    "",
+    "Note: gh CLI isn't logged in here, so this came from a direct API read, not gh."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-1"
+}

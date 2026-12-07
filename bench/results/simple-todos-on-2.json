@@ -1,0 +1,26 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 34.0,
+  "exit_code": 0,
+  "input_tokens": 89139,
+  "output_tokens": 2246,
+  "cache_read_tokens": 67830,
+  "api_calls": 5,
+  "session_id": "local-26af2a40ca12515d1b0800e793a91307d8b71825bb31cda7df0c8721d771a4ea",
+  "planner_calls": 6,
+  "planner_usd": 0.00177246,
+  "outcome": {
+    "answer_chars": 1065
+  },
+  "stdout_tail": [
+    "```",
+    "",
+    "So: grep-visible occurrences of the string \"TODO\" = 15 (9 files); real TODO comments to act on = none. Worth noting the repo is the benchmark harness and this very prompt is one of its tasks at `bench/tasks.json:45`, so the expected answer is the honest zero, not the raw grep count."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-on-2"
+}

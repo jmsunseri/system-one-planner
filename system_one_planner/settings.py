@@ -30,6 +30,7 @@ CONFIG_KEYS = (
     "max_iterations",
     "state_max_results",
     "state_max_tool_chars",
+    "extract_state_chars",
     "p_null_threshold",
     "min_confidence",
     "clarify_with",
@@ -80,6 +81,7 @@ class Settings:
     max_iterations: int
     state_max_results: int
     state_max_tool_chars: int
+    extract_state_chars: int
     p_null_threshold: float
     min_confidence: float
     clarify_with: str
@@ -167,6 +169,7 @@ def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settin
         max_iterations=_int(cfg, "max_iterations", 6),
         state_max_results=_int(cfg, "state_max_results", 6),
         state_max_tool_chars=_int(cfg, "state_max_tool_chars", 2000),
+        extract_state_chars=_int(cfg, "extract_state_chars", 2000),
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
         clarify_with=clarify_mode,

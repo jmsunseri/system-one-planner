@@ -83,6 +83,27 @@ def state_text(state: Mapping[str, Any]) -> str:
     return "\n".join(part for part in parts if part)
 
 
+MAX_EXTRACT_CHARS = 2000
+
+
+def extract_state(state: Mapping[str, Any], *, max_chars: int = MAX_EXTRACT_CHARS) -> str:
+    """The small string clairic reads: the request, the last thing said, the last tool result.
+
+    Extraction answers one question — which words in the request fill this argument — so the whole
+    transcript is both expensive (clairic re-reads whatever it is handed, once per pass) and noisy.
+    The assistant line keeps a pronoun like "that one" resolvable; the last tool result keeps a
+    follow-up grounded. Older turns are dropped.
+    """
+    parts = [str(state.get("request") or "")]
+    said = state.get("assistant_said")
+    if said:
+        parts.append(f"Assistant said: {said}")
+    results = state.get("tool_results") or []
+    if results:
+        parts.append(f"[{results[-1].get('tool')}] {results[-1].get('result')}")
+    return _clip("\n".join(part for part in parts if part), max_chars)
+
+
 MAX_WIRE_CHARS = 8000
 
 

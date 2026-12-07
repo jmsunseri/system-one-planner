@@ -114,6 +114,15 @@ through Workers AI, and both are priced, capped and refused without touching the
   `test_a_tool_the_planner_was_not_offered_leaves_the_model_free`,
   `test_a_vendor_failure_mid_plan_releases_the_claim`), and the same task passes 2/2.
 
+- [x] **W10.4** the obvious cases, measured rather than hoped for — verify: `simple-time`,
+  `simple-issues`, `simple-lines` and `simple-todos` in `bench/tasks.json`, two runs an arm; all four
+  are slower with the planner (15.9 s vs 12.4 s, 27.8 s vs 20.3 s, 15.0 s vs 12.4 s, 26.3 s vs 23.1 s)
+  and none saves a model call, because a single argument still needs the model to write it.
+- [x] **W10.5** the extractor reads a bounded, recent string — verify: `extract_state()` in
+  `state.py` keeps the request, the last reply and the last tool result within `extract_state_chars`
+  (default 2,000); four tests in `tests/test_extract_state.py` pin it, and the coding task's planner
+  spend fell from a $0.017 median to $0.0077 with the wall clock from 53–75 s to 47–52 s.
+
 ## Definition of done
 
 A user can `hermes plugins install jmsunseri/system-one-planner`, point the decision block at a

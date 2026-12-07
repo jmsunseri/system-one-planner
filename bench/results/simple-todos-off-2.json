@@ -1,0 +1,26 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 18.7,
+  "exit_code": 0,
+  "input_tokens": 64015,
+  "output_tokens": 1215,
+  "cache_read_tokens": 43860,
+  "api_calls": 3,
+  "session_id": "local-311c9579e70b0f7fee6770aab0a9b120e7969515004ce6cc405bc1c4f1b0d203",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 869
+  },
+  "stdout_tail": [
+    "      Recorded benchmark outputs, including one agent's answer that also observed there are no real TODOs.",
+    "",
+    "Verified two ways: search_files over the tree (12 rows) and a raw `grep -rn TODO` excluding .git and __pycache__ (same 12 lines). A comment-form-only grep (`^\\s*#.*TODO`, `//...`, `/*...`) returns nothing outside those embedded strings. So if you're cleaning up: there is nothing to remove."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-off-2"
+}

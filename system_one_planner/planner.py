@@ -26,7 +26,7 @@ from .extract import Answer, arguments, needs_llm, normalise
 from .gate import Gate
 from .ledger import Caps, Ledger
 from .respond import assistant_response, tool_call
-from .state import build_state, wire_state
+from .state import build_state, extract_state, wire_state
 from .vendor import cloudflare, liquid, systemone
 
 logger = logging.getLogger(__name__)
@@ -85,6 +85,7 @@ class _Turn:
     iteration: int
     model: str
     text: str
+    state: Mapping[str, Any]
 
 
 class Planner:
@@ -145,6 +146,7 @@ class Planner:
             iteration=int(state.get("iteration") or 0),
             model=str(request.get("model") or ""),
             text=wire_state(state),
+            state=state,
         )
         if turn.iteration >= settings.max_iterations:
             return self._render(next_call, request, turn, note=f"iteration cap {settings.max_iterations}")
@@ -188,12 +190,17 @@ class Planner:
         if self.gate is not None:  # acting on a plan: unauthorised calls get refused from here
             self.gate.claim(turn.session, turn.turn_id)
         if plan.kind in (EXTRACT, PROBE) and plan.fields and settings.extraction.usable:
+            # A plain string is asked about too: clairic's grounding decides whether the user said it
+            # (extract) or the LLM must write it (creative), which is the whole point of PROBE.
+            fields = dict(plan.fields)
             if settings.extraction.vendor == "liquid":
-                blocked = tuple(name for name in liquid.unsupported(plan.fields) if name in plan.required)
+                blocked = tuple(name for name in liquid.unsupported(fields) if name in plan.required)
                 if blocked:
                     return self._payload(next_call, request, turn, decision, plan, cost=cost,
                                          note=f"liquid cannot fill {','.join(blocked)}")
-            answers, extract_cost = self._call_extract(plan, settings, turn.text)
+            answers, extract_cost = self._call_extract(
+                plan, fields, settings, extract_state(turn.state, max_chars=settings.extract_state_chars)
+            )
             total = cost + extract_cost
             args, missing, _dropped = arguments(
                 plan,
@@ -285,15 +292,15 @@ class Planner:
             self.ledger.record(cost, provider="systemone", model=settings.decision.model, tag="decide")
         return body, cost
 
-    def _call_extract(self, plan: ToolPlan, settings: settings_mod.Settings,
+    def _call_extract(self, plan: ToolPlan, fields: Mapping[str, Any], settings: settings_mod.Settings,
                       state: str) -> tuple[dict[str, Answer], float]:
-        passes = (liquid.passes_for(plan.fields) if settings.extraction.vendor == "liquid"
-                  else cloudflare.passes_for(plan.fields))
-        estimate = estimate_tokens(plan.fields) * passes
+        passes = (liquid.passes_for(fields) if settings.extraction.vendor == "liquid"
+                  else cloudflare.passes_for(fields))
+        estimate = estimate_tokens(fields) * passes
         price = settings.extraction.usd_per_mtok / 1_000_000
         if self.ledger:
             self.ledger.check(estimate * price, _caps(settings))
-        body = self.extract_fn(state, plan.fields, settings, self.today())
+        body = self.extract_fn(state, fields, settings, self.today())
         usage = body.get("usage") if isinstance(body, Mapping) else None
         tokens = usage.get("input_tokens") if isinstance(usage, Mapping) else None
         used_passes = usage.get("passes") if isinstance(usage, Mapping) else None

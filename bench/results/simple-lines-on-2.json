@@ -1,0 +1,24 @@
+{
+  "task": "simple-lines",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 14.8,
+  "exit_code": 0,
+  "input_tokens": 26728,
+  "output_tokens": 144,
+  "cache_read_tokens": 8144,
+  "api_calls": 2,
+  "session_id": "local-6939e5c478ee7ee1f242feadc4facfaa8d2deb1dc35719887238b6e2b2214c57",
+  "planner_calls": 3,
+  "planner_usd": 0.00107843,
+  "outcome": {
+    "answer_chars": 3
+  },
+  "stdout_tail": [
+    "357"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-lines-on-2"
+}

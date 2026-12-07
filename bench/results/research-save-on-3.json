@@ -1,0 +1,28 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 3,
+  "profile": "bench-on",
+  "seconds": 44.0,
+  "exit_code": 0,
+  "input_tokens": 97690,
+  "output_tokens": 1622,
+  "cache_read_tokens": 74806,
+  "api_calls": 9,
+  "session_id": "local-8872175db76e6cd4dea50c1863d3c1ddd768ea193102a3d259d0b9b2b28d1003",
+  "planner_calls": 11,
+  "planner_usd": 0.04439343,
+  "outcome": {
+    "answer_chars": 689,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- DigiTimes (Dec 2): US rate hike expectations push Taiwanese firms to turn cautious on AI investment momentum",
+    "",
+    "Caveat: titles and dates come from search snippets; I couldn't fetch the pages directly (curl returned no usable HTML), so the headline text is unverified against the live articles. A stronger pair for the week would be the Dec 6 Reuters story on AI-server transshipment and Focus Taiwan's 13.28% GDP forecast, but the latter is dated Nov 27, outside the seven-day window."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-3"
+}

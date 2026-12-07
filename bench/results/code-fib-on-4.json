@@ -1,0 +1,29 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 4,
+  "profile": "bench-on",
+  "seconds": 46.8,
+  "exit_code": 0,
+  "input_tokens": 117165,
+  "output_tokens": 2615,
+  "cache_read_tokens": 94762,
+  "api_calls": 6,
+  "session_id": "local-3058793f06c36cef9227c4938cba7c5ee2be0ae1347f1cdcea946a36a289cae7",
+  "planner_calls": 4,
+  "planner_usd": 0.00771285,
+  "outcome": {
+    "answer_chars": 1528,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "5 passed in 0.05s"
+  },
+  "stdout_tail": [
+    "```",
+    "",
+    "Tests cover n=0, n=1, n=10 (parametrized), plus a negative-input rejection and an end-to-end subprocess check of `python -m fibcli 10`. Run with `.venv/bin/python -m pytest` from the repo root."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-4"
+}

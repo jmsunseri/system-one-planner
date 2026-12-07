@@ -1,0 +1,26 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 23.9,
+  "exit_code": 0,
+  "input_tokens": 64182,
+  "output_tokens": 791,
+  "cache_read_tokens": 44112,
+  "api_calls": 4,
+  "session_id": "local-4a9c79da60e684f38939b6f6503090cb57dc5ec6b7dc72ba7c9d8c4f0fac088d",
+  "planner_calls": 5,
+  "planner_usd": 0.0016478,
+  "outcome": {
+    "answer_chars": 771
+  },
+  "stdout_tail": [
+    "- bench/results/*.json (5 files, 11 rows) \u2014 recorded agent answers and diffs quoting those same fixture strings",
+    "",
+    "Verification: a comment-form grep (`^\\s*(#|//|/\\*|<!--).*TODO`) returns nothing anywhere in the tree. No FIXME/XXX/HACK markers in source either. So if you were looking for cleanup targets, there are none."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-on-1"
+}

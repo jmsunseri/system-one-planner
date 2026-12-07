@@ -1,0 +1,26 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 27.4,
+  "exit_code": 0,
+  "input_tokens": 119760,
+  "output_tokens": 2607,
+  "cache_read_tokens": 94830,
+  "api_calls": 5,
+  "session_id": "local-f6facb5c0a9d2e6f6b3a1f9de172647ab0264127cfa9c8c2b8b13d3172f064da",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 755
+  },
+  "stdout_tail": [
+    "  2  bench/tasks.json      the benchmark task prompts (including this exact request)",
+    "",
+    "No FIXME, XXX, or HACK markers exist either. The fixture directory those two \"# TODO\" lines would create (searchme/a.py, searchme/b.py) isn't present on disk \u2014 bench/run.py only generates it at benchmark run time. So if you're counting real TODOs to clean up: there are none, and nothing to remove."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-off-1"
+}

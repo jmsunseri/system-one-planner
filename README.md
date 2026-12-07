@@ -107,24 +107,30 @@ Two honest limits, both tested rather than assumed:
 
 ## Measured: faster or cheaper?
 
-Neither, on the five tasks in [`docs/benchmarks.md`](docs/benchmarks.md) — two runs per task per arm,
-same model, same toolsets, planner off against planner on:
+Neither, on the tasks in [`docs/benchmarks.md`](docs/benchmarks.md) — stock Hermes against the planner,
+same model, same toolsets, every run committed:
 
-- **Slower by 28–68%.** Every turn pays a clef call before the model runs, and the tool loop can add
-  iterations (chat: 7.3 s → 12.0 s; coding: 38 s → 64 s).
-- **No fewer model calls on these shapes.** The LLM-free extraction path needs a tool whose arguments
-  are several non-generative values; none of the five qualified, so both the vendor call and the model
-  call are paid.
-- **Its own cost is extraction, not deciding.** Clef is ~$0.00006 a call, clairic $0.0009–$0.006
-  because it re-reads the conversation state per pass; a coding turn that extracts seven times spends
-  $0.047.
-- **One token win.** The multi-argument search task used half the input tokens of the stock run
-  (30.6k against 60.9k) with fewer model calls, because the decision arrived with a grounded argument.
+- **Slower by 24–68%.** Every turn pays a clef call before the model runs, and the tool loop can add
+  iterations (chat: 7.3 s → 12.0 s; coding: 38 s → 52 s).
+- **Not one model call saved**, including the simple cases: "what time is it", "how many lines in
+  planner.py", "find every TODO", "any issues on the repo". Each needs a payload the model must
+  write, so both calls are paid.
+- **Tokens do fall where extraction grounds a value** in the request: 30.6k against 60.9k on the
+  multi-argument search, 65.2k against 91.9k on the TODO hunt.
+- **Its own bill is extraction, and it is now bounded.** Extraction used to read the whole turn
+  (8,000 characters) on every pass; it now reads the request, the last reply and the last tool
+  result, `extract_state_chars`. On the coding task the planner's spend fell from a $0.017 median to
+  $0.0077, with the wall clock from 53–75 s to 47–52 s.
+
+Two costs remain visible in the receipts and are not fixed: clef is asked on every iteration and
+often returns low confidence on a simple tool set (`read_file` versus `terminal`, 0.44–0.52), and
+extraction asks about optional arguments the user never mentioned — five fields, 21 passes, for one
+`search_files` call.
 
 What the benchmark did buy is a real bug. The planner used to claim the turn even when its tool
 choice fell below `min_confidence`, so the gate refused every tool the model tried and a coding task
-produced nothing three runs out of three. The gate now follows the decision, not the attempt: only a
-confident "no tool" or a chosen tool it is about to fill is enforced. Same task after the fix: 2/2.
+produced nothing three runs out of three. The gate now follows the decision, not the attempt. Same
+task after the fix: 3/3.
 
 ## Limits worth knowing
 
