@@ -77,7 +77,8 @@ def session_stats(profile: str, session_id: str | None) -> dict:
     A turn that ends with the right answer can still have taken three times the steps to get there.
     Counting them is how the suite catches a planner that makes the model flail instead of think.
     """
-    blank: dict = {"turn_seconds": None, "model_turns": None, "tool_runs": None, "empty_writes": None}
+    blank: dict = {"turn_seconds": None, "model_turns": None, "tool_runs": None, "empty_writes": None,
+                  "model_tokens": None}
     if not session_id:
         return blank
     for base in (Path.home() / ".hermes" / "profiles" / profile, Path.home() / ".hermes"):
@@ -86,6 +87,11 @@ def session_stats(profile: str, session_id: str | None) -> dict:
             continue
         try:
             with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+                spend = conn.execute(
+                    "SELECT coalesce(input_tokens,0) + coalesce(output_tokens,0) "
+                    "+ coalesce(cache_read_tokens,0) FROM sessions WHERE id = ?",
+                    (session_id,),
+                ).fetchone()
                 rows = conn.execute(
                     "SELECT role, tool_name, timestamp, coalesce(content, '') FROM messages "
                     "WHERE session_id = ? ORDER BY timestamp",
@@ -108,6 +114,9 @@ def session_stats(profile: str, session_id: str | None) -> dict:
             "model_turns": sum(1 for r in rows if r[0] == "assistant"),
             "tool_runs": sum(1 for r in rows if r[0] == "tool"),
             "empty_writes": empty,
+            # Tokens are the only ungameable proof a model ran: a middleware-synthesised call still
+            # increments api_call_count and writes an assistant row, but it sends nothing.
+            "model_tokens": int(spend[0]) if spend else None,
         }
     return blank
 

@@ -62,6 +62,7 @@ def medians(task: str, arm: str, repeats: int) -> dict:
         "tools": statistics.median(r.get("tool_runs") or 0 for r in records),
         "empty": max(r.get("empty_writes") or 0 for r in records),
         "calls": statistics.median(r.get("planner_calls") or 0 for r in records),
+        "tokens": statistics.median(r.get("model_tokens") or 0 for r in records),
         "usd": statistics.median(r.get("planner_usd") or 0 for r in records),
         "ok": all(outcome_ok(r) for r in records),
     }
@@ -107,7 +108,8 @@ def main() -> int:
                 for repeat in range(1, args.repeats + 1):
                     record = run(task, arm, repeat)
                     print(f"  {task:16} {arm:3} {repeat}  turn {record.get('turn_seconds')}s  "
-                          f"model {record.get('model_turns')}  tools {record.get('tool_runs')}  "
+                          f"model {record.get('model_turns')} ({record.get('model_tokens')} tok)  "
+                          f"tools {record.get('tool_runs')}  "
                           f"empty {record.get('empty_writes')}  ${record.get('planner_usd'):.5f}",
                           flush=True)
     return judge(args.repeats)
