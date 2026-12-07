@@ -40,9 +40,12 @@ The extraction half reads, in order: the plugin setting, the environment (`CLOUD
 {"cloudflareAccountId": "...", "cloudflareToken": "..."}
 ```
 
-That is the same shape the tiny-agent app uses, so one file can serve both. A missing or malformed
-file is ignored, never an error. The decision key is never read from this file: it comes from the
-setting or `SYSTEM_ONE_API_KEY`.
+That is the same shape the tiny-agent app uses, so one file can serve both: if the keys already live
+somewhere — `~/.config/tiny-agent/eval.json`, a vault export — point `credentials_file` at that file
+instead of copying it. Only `cloudflareAccountId` and `cloudflareToken` are read; any other keys are
+ignored. A missing or malformed file is ignored, never an error: extraction simply becomes unusable
+and every tool decision falls through to the stock agent. The decision key is never read from this
+file: it comes from the setting or `SYSTEM_ONE_API_KEY`.
 
 ## Costs
 
