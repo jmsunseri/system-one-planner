@@ -22,6 +22,7 @@ class Decision:
     confidence: float | None = None
     eligibility: str | None = None
     fields: tuple[str, ...] = ()
+    nulls: tuple[tuple[str, float], ...] = ()
     cost_usd: float = 0.0
     note: str = ""
     ts: float = field(default_factory=time.time)
@@ -48,7 +49,12 @@ class DecisionLog:
         for row in rows:
             tool = f"{row.tool} ({row.confidence:.2f})" if row.tool and row.confidence is not None else row.tool
             gate = f"needs_tool {row.needs_tool:.2f}" if row.needs_tool is not None else "needs_tool ?"
-            fields = f" fields={','.join(row.fields)}" if row.fields else ""
+            if row.nulls:
+                fields = " fields=" + ",".join(f"{name}({p:.1e})" for name, p in row.nulls)
+            elif row.fields:
+                fields = f" fields={','.join(row.fields)}"
+            else:
+                fields = ""
             cost = f" ${row.cost_usd:.6f}" if row.cost_usd else ""
             lines.append(
                 f"  #{row.iteration} {row.path:<8} {gate}  tool={tool or '-'}  class={row.eligibility or '-'}"

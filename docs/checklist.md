@@ -51,10 +51,11 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 4 — Extraction and clarification
 
-- [ ] **W4.1** Clairic body builder with `reference_date` and pass-aware cost — verify: docs invoice fixture returns `INV-2291`, `2026-10-02`, 1080, and `po_number` unusable.
-- [ ] **W4.2** answer normalisation to `{value, null_probability, confidence, span}` — verify: one test per answer family (text, number, date, list, null).
-- [ ] **W4.3** one unusable field → template question — verify: `pytest -k single_missing` asserts no tool call is emitted.
-- [ ] **W4.4** two or more unusable fields → renderer call — verify: `pytest -k multiple_missing` asserts exactly one `next_call` and no tool call.
+- [x] **W4.1** Clairic body builder with `reference_date` and pass-aware cost — verify: `test_cloudflare.py` covers the body, the `passes_for` ceiling and live-measured usage; the live invoice fixture returned `INV-2291` and 1080 with `p_null` under 1e-6.
+- [x] **W4.2** answer normalisation to `{value, null_probability, confidence, span}` — verify: `test_extract.py` covers present, null, span and confidence-floor answers.
+- [x] **W4.3** an unusable non-generative field becomes a `clarify` question — verify: `test_clarify.py` synthesises `clarify {questions:[{question, choices}]}` with the enum options, never a default.
+- [x] **W4.4** without the `clarify` tool, or with `clarify_with: prose`, the turn renders instead — verify: exactly one `next_call` and no tool call.
+- [x] **W4.5** a missing generative argument goes to the creative window, never to the user — verify: `test_a_missing_generative_argument_goes_to_the_creative_window_not_the_user`.
 
 *Phase exit:* a missing argument produces a question, never a guessed value.
 
@@ -69,15 +70,15 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 6 — Explainability
 
-- [ ] **W6.1** decision ring buffer, last 20 per session — verify: 25 decisions leave 20, newest first.
-- [ ] **W6.2** `/planner` renders decisions plus spend against caps — verify: three turns then `/planner` shows three entries with probabilities, tool, class, fields, path and cost.
+- [x] **W6.1** decision ring buffer, last 20 per session — verify: `test_decisions.py` keeps the newest three of five.
+- [x] **W6.2** `/planner` renders decisions plus spend against caps — verify: `test_decisions.py` asserts tool + confidence, `needs_tool`, class, `fields=zone(7.3e-08)`, path and cost; the live receipt below shows four real decisions.
 
 *Phase exit:* a wrong turn can be explained from the session without a debugger.
 
 ## Phase 7 — Integration and invariants
 
-- [ ] **W7.1** end-to-end suite gated on `CLOUDFLARE_API_TOKEN` + `S1P_ACCOUNT_ID` — verify: three cases (clock, creative command, greeting) pass live.
-- [ ] **W7.2** cache invariants — verify: `pytest tests/test_cache_invariants.py` proves render is byte-identical, extract never calls `next_call`, and `messages` is never mutated.
+- [x] **W7.1** end-to-end suite gated on `S1P_LIVE=1`, using the plugin's own settings loader so credential precedence is exercised — verify: `S1P_LIVE=1 pytest tests/test_integration.py -v` → three cases (clock, creative command, greeting) pass live in 6 s.
+- [x] **W7.2** cache invariants — verify: `pytest tests/test_cache_invariants.py` proves render is byte-identical, extract never calls `next_call`, only the creative path changes bytes (`tool_choice` plus the documented `tools` narrowing), and no path mutates `messages`.
 
 *Phase exit:* live turns work and the cache claims are tested rather than asserted.
 

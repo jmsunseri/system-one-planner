@@ -2,6 +2,9 @@
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+markers = [
+    "integration: hits the live System One endpoints (set S1P_LIVE=1)",
+]
 
 [tool.ruff]
 line-length = 110

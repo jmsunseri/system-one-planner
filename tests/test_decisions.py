@@ -38,3 +38,19 @@ def test_sessions_do_not_leak():
     log = DecisionLog()
     log.add(make(1))
     assert log.recent("other") == []
+
+
+def test_render_shows_the_null_probability_of_each_filled_field():
+    log = DecisionLog()
+    log.add(Decision(session_id="s1", turn_id="t1", iteration=0, path="extract", tool="time",
+                     confidence=0.78, needs_tool=0.99, eligibility="EXTRACT",
+                     fields=("zone",), nulls=(("zone", 7.3e-08),), cost_usd=0.00008))
+    text = log.render("s1")
+    assert "fields=zone(7.3e-08)" in text
+
+
+def test_render_names_missing_fields_when_there_are_no_answers():
+    log = DecisionLog()
+    log.add(Decision(session_id="s1", turn_id="t1", iteration=1, path="clarify",
+                     tool="time", fields=("zone", "label")))
+    assert "fields=zone,label" in log.render("s1")

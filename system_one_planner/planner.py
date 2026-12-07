@@ -13,8 +13,9 @@ import json
 import logging
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
+from . import clarify
 from . import decide as decide_mod
 from . import settings as settings_mod
 from .decisions import Decision, DecisionLog
@@ -174,11 +175,23 @@ class Planner:
                 min_confidence=settings.min_confidence,
             )
             if not missing:
-                self._record(turn, decision, plan, "extract", args, cost=total)
+                self._record(turn, decision, plan, "extract", fields=args,
+                             nulls={name: answer.null_probability for name, answer in answers.items()
+                                    if name in args},
+                             cost=total)
                 if self.gate is not None:
                     self.gate.authorise(turn.session, turn.turn_id, plan.name)
                 return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
             if not needs_llm(plan, missing):
+                if clarify.allowed(settings.clarify_with, clarify.find_tool(request.get("tools") or [])):
+                    self._record(turn, decision, plan, "clarify", fields=missing, cost=total,
+                                 note="ask the user")
+                    if self.gate is not None:
+                        self.gate.authorise(turn.session, turn.turn_id, clarify.CLARIFY_TOOL)
+                    return assistant_response(
+                        model=turn.model,
+                        tool_calls=[tool_call(clarify.CLARIFY_TOOL, clarify.payload(plan, missing, answers))],
+                    )
                 return self._render(next_call, request, turn, decision=decision, plan=plan, cost=total,
                                     note=f"needs {','.join(missing)}")
             return self._payload(next_call, request, turn, decision, plan, cost=total,
@@ -186,7 +199,7 @@ class Planner:
         if plan.kind == OPAQUE or plan.generative:
             return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
         if not plan.fields:
-            self._record(turn, decision, plan, "extract", {}, cost=cost)
+            self._record(turn, decision, plan, "extract", cost=cost)
             if self.gate is not None:
                 self.gate.authorise(turn.session, turn.turn_id, plan.name)
             return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, {})])
@@ -209,14 +222,14 @@ class Planner:
             "tools": [tool_def] if tool_def else request["tools"],
             "tool_choice": {"type": "function", "function": {"name": plan.name}},
         }
-        self._record(turn, decision, plan, "creative", {}, cost=cost, note=note)
+        self._record(turn, decision, plan, "creative", cost=cost, note=note)
         if self.gate is not None:
             self.gate.authorise(turn.session, turn.turn_id, plan.name)
         return next_call(narrowed)
 
     def _render(self, next_call, request, turn: _Turn, *, decision=None, plan: ToolPlan | None = None,
                 cost: float = 0.0, note: str = "") -> Any:
-        self._record(turn, decision, plan, "render", {}, cost=cost, note=note)
+        self._record(turn, decision, plan, "render", cost=cost, note=note)
         return next_call(request)
 
     # -- vendor calls -------------------------------------------------------------------------
@@ -257,8 +270,9 @@ class Planner:
         return normalise(body), cost
 
     # -- receipt ------------------------------------------------------------------------------
-    def _record(self, turn: _Turn, decision, plan: ToolPlan | None, path: str,
-                args: Mapping[str, Any], *, cost: float = 0.0, note: str = "") -> None:
+    def _record(self, turn: _Turn, decision, plan: ToolPlan | None, path: str, *,
+                fields: Iterable[str] = (), nulls: Mapping[str, float] | None = None,
+                cost: float = 0.0, note: str = "") -> None:
         self.decisions.add(
             Decision(
                 session_id=turn.session,
@@ -269,7 +283,8 @@ class Planner:
                 tool=None if plan is None else plan.name,
                 confidence=None if decision is None else decision.confidence,
                 eligibility=None if plan is None else plan.kind,
-                fields=tuple(args),
+                fields=tuple(fields),
+                nulls=tuple(sorted(nulls.items())) if nulls else (),
                 cost_usd=cost,
                 note=note,
             )

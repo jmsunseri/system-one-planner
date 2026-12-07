@@ -63,8 +63,12 @@ so the cap check estimates `state_tokens × text_fields` before sending.
 
 ## Status
 
-Phases 0–3: plugin scaffold, clef and clairic clients, spend ledger, derivation, and the decision
-loop. Live on 2026-12-07: a time request resolved through clef + clairic with **zero LLM calls**; a
-script request and a memory request opened the creative window instead of inventing their payloads;
-a greeting rendered. Next: the `tool_execution` gate (Phase 5), clarification (Phase 4), and the
-`/planner` receipt polish.
+Phases 0–7 are in: the decision loop, clarification through Hermes' own `clarify` tool, the tool gate,
+the `/planner` receipt, and the cache invariants. Live on 2026-12-07: a time request resolved through
+clef + clairic with **zero LLM calls**; a zone that was never mentioned produced a `clarify` call with
+the enum's own choices; a script request and a memory request opened the creative window instead of
+inventing their payloads; a greeting rendered. 126 tests pass, three live integration cases pass with
+`S1P_LIVE=1`.
+
+Not yet done: enabling it in a real profile (deliberately — until the remaining polish lands), the
+Liquid extraction vendor, and a longer eval of the gate phrasing across providers.

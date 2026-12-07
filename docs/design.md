@@ -88,8 +88,19 @@ Read these before writing code; each one changes a design choice.
     dict against 0.96 as text. The gate wording was chosen by measurement on 2026-12-07 over eight
     prompts and four phrasings: "Does `request` ask for an action one of the criteria tools can
     perform? Yes for any read, write, run, fetch or store action. No for chat, opinions or
-    explanations." scored 8/8 with the widest margins (0.01–0.03 chat, 0.96–0.98 action); the original
+    explanations." scored 8/8 with the widest margins (0.01–0.03 chat, 0.96–0.98 actions); the original
     wording scored 7/8.
+14. **A missing argument is asked about, never defaulted or invented.** Clairic leaving a required
+    non-generative field unusable (an enum, a date, a number) produces a synthesised `clarify` call
+    with the field's own options as choices — no model involved, no default substituted. A *generative*
+    field is different: the LLM writes it in the creative window, because asking a user to dictate a
+    shell command defeats the purpose. With no `clarify` tool offered, or `clarify_with: prose`, the
+    turn renders and the LLM asks in words.
+15. **Only the creative path changes request bytes, and only `tool_choice` plus a narrowed `tools`.**
+    `tests/test_cache_invariants.py` asserts the render path is byte-identical, the extract path never
+    calls `next_call`, and no path mutates `messages`. The tool narrowing is the single measured cost,
+    taken because forcing a tool the provider's own list no longer contains is a 400 on some
+    providers.
 
 
 ---
