@@ -85,7 +85,7 @@ def key_of(turn: "_Turn") -> str:
     frames — it re-asked the decision model on every frame of a task it could not help with (five
     calls on one coding turn). The conversation is the unit that has a beginning: frame zero.
     """
-    return turn.session
+    return turn.session or "-"
 
 
 @dataclass(frozen=True)
@@ -124,6 +124,7 @@ class Planner:
     ) -> None:
         self._driving: dict[str, bool] = {}
         self._last_call: dict[str, tuple[str, str]] = {}
+        self._asked: dict[str, str] = {}
         self.load_settings = load_settings
         self.decisions = decisions
         self.ledger = ledger
@@ -171,7 +172,12 @@ class Planner:
             state=state,
         )
         key = key_of(turn)
-        if turn.iteration == 0:
+        asked = str(turn.state.get("request") or "")
+        if self._asked.get(key) != asked:
+            # A new request is what starts a turn — not the frame counter, which Hermes does not keep
+            # monotone across executions. Resetting on the counter re-asked the decision mid-task:
+            # three paid calls on one coding turn, all reaching the same conclusion.
+            self._asked[key] = asked
             self._driving.pop(key, None)
             self._last_call.pop(key, None)
         if self._driving.get(key) is False:

@@ -301,7 +301,8 @@ def echoing_planner(**kwargs):
 
 def test_a_tool_result_that_answers_the_question_ends_the_turn_without_the_llm():
     subject = echoing_planner()
-    subject._driving["s1"] = True   # the planner synthesised the call that just ran
+    subject._driving["s1"] = True
+    subject._asked["s1"] = "what time is it?"   # the planner synthesised the call that just ran
     result, nxt = run(subject, request_after_tool(), **CTX)
     assert nxt.calls == []
     assert result.choices[0].message.content == "Sun Dec  7 20:15:02 CST 2026"
@@ -311,6 +312,7 @@ def test_a_tool_result_that_answers_the_question_ends_the_turn_without_the_llm()
 def test_echo_is_off_unless_the_setting_is_on():
     subject = planner(clef_none())
     subject._driving["s1"] = True
+    subject._asked["s1"] = "what time is it?"
     result, nxt = run(subject, request_after_tool(), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
@@ -319,6 +321,7 @@ def test_a_document_is_never_pasted_at_the_user():
     long_output = "\n".join(f"row {n}" for n in range(30))
     subject = echoing_planner()
     subject._driving["s1"] = True
+    subject._asked["s1"] = "what time is it?"
     result, nxt = run(subject, request_after_tool(result=long_output), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
@@ -326,6 +329,7 @@ def test_a_document_is_never_pasted_at_the_user():
 def test_a_tool_that_is_not_whitelisted_is_never_echoed():
     subject = echoing_planner()
     subject._driving["s1"] = True
+    subject._asked["s1"] = "what time is it?"
     result, nxt = run(subject, request_after_tool(tool="web_search"), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
@@ -376,3 +380,13 @@ def test_one_decision_per_conversation_not_per_frame():
     first = run(subject, request(), **CTX)[1]
     second = run(subject, request(), **CTX)[1]
     assert len(first.calls) == 1 and len(second.calls) == 1   # passed through, not re-decided
+
+
+def test_a_later_frame_of_the_same_request_does_not_ask_again():
+    """Three paid decisions on one coding turn: all payloads, all reaching the same conclusion."""
+    subject = planner(clef_none())
+    calls = []
+    subject.decide_fn = lambda state, criteria, cfg: (calls.append(1), {"answers": {}})[1]
+    run(subject, request(), **CTX)
+    run(subject, request(), **CTX)
+    assert len(calls) == 1, "the same request twice is one decision"
