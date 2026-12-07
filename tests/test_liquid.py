@@ -120,7 +120,9 @@ def test_a_response_without_answers_is_a_planner_error():
 
 def _cfg(**overrides):
     base = {"extraction_vendor": "liquid", "liquid_model": "liquid-extract", "liquid_api_key": "lk",
-            "liquid_base_url": "https://api.liquid.ai"}
+            "liquid_base_url": "https://api.liquid.ai",
+            # These fixtures exercise the extraction paths; the echo-only acting rule is tested elsewhere.
+            "synthesise_only_echoable": False}
     base.update(overrides)
     return from_mapping(base, lambda name: "sk" if name == "SYSTEM_ONE_API_KEY" else "")
 

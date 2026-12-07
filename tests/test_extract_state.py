@@ -10,7 +10,8 @@ from system_one_planner.planner import Planner
 from system_one_planner.settings import from_mapping
 from system_one_planner.state import extract_state, wire_state
 
-CONFIG = {"extraction_account_id": "acct", "extract_state_chars": 240}
+CONFIG = {"extraction_account_id": "acct",
+        "synthesise_only_echoable": False, "extract_state_chars": 240}
 SECRETS = {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}
 TOOLS = [{"type": "function", "function": {
     "name": "search", "description": "Search.",

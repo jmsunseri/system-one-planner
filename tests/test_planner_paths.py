@@ -390,3 +390,27 @@ def test_a_later_frame_of_the_same_request_does_not_ask_again():
     run(subject, request(), **CTX)
     run(subject, request(), **CTX)
     assert len(calls) == 1, "the same request twice is one decision"
+
+
+def test_no_decision_is_paid_when_no_tool_could_be_called_without_the_model():
+    """The three slow rows were one paid call each on turns where the planner could not act."""
+    def never(state, criteria, cfg):
+        raise AssertionError("the decision must not be asked")
+
+    tools = [{"type": "function", "function": {
+        "name": "terminal", "description": "Run a shell command.",
+        "parameters": {"type": "object", "properties": {"command": {"type": "string"}},
+                       "required": ["command"]}}}]
+    subject = planner(never)
+    result, nxt = run(subject, request(tools=tools), **CTX)
+    assert result == "llm-response" and len(nxt.calls) == 1
+
+
+def test_a_canonical_call_earns_a_decision():
+    tools = [{"type": "function", "function": {
+        "name": "terminal", "description": "Run a shell command.",
+        "parameters": {"type": "object", "properties": {"command": {"type": "string"}},
+                       "required": ["command"]}}}]
+    subject = planner(clef("terminal"), overrides={"terminal": {"args": {"command": "date"}}})
+    result, nxt = run(subject, request(tools=tools), **CTX)
+    assert result != "llm-response" and len(nxt.calls) == 0

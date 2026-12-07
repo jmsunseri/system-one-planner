@@ -20,7 +20,7 @@ from . import decide as decide_mod
 from . import modes as modes_mod
 from . import settings as settings_mod
 from .decisions import Decision, DecisionLog
-from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools, worth_extracting
+from .derive import EXTRACT, FIXED, OPAQUE, PROBE, ToolPlan, plan_tools, worth_extracting
 from .errors import PlannerError
 from .extract import Answer, arguments, needs_llm, normalise
 from .gate import Gate
@@ -76,6 +76,24 @@ def _default_extract(state, fields, settings, reference_date) -> Mapping[str, An
         fields=fields,
         reference_date=reference_date,
     )
+
+
+def _can_finish(plans: Mapping[str, ToolPlan], settings: "settings_mod.Settings", *,
+                can_ask: bool = False) -> bool:
+    """Whether any tool this turn could be called and finished without the model.
+
+    Read from the schemas the request carries, not from the words in the request: a call is
+    synthesisable when its arguments come from settings (`FIXED`) or from the extractor
+    (`worth_extracting`), and — under the shipped rule — when the tool can be the answer itself.
+    """
+    for name, plan in plans.items():
+        if settings.synthesise_only_echoable and name not in echo.ECHO_TOOLS:
+            continue
+        if plan.kind == FIXED or worth_extracting(plan):
+            return True
+        if can_ask and plan.fields:
+            return True  # the turn can end with a question to the user
+    return False
 
 
 def key_of(turn: "_Turn") -> str:
@@ -189,6 +207,12 @@ class Planner:
             return self._render(next_call, request, turn, note=f"iteration cap {settings.max_iterations}")
 
         plans = plan_tools(tools, self._load_overrides())
+        askable = clarify.allowed(settings.clarify_with, clarify.find_tool(tools))
+        if not _can_finish(plans, settings, can_ask=askable):
+            # Nothing this turn could be answered without the model, so a decision buys nothing:
+            # every tool needs arguments only the model can write. Asking anyway is what made the
+            # planner slower than stock on tasks it could not help with — one paid call each.
+            return self._render(next_call, request, turn, note="nothing to synthesise")
         criteria = {name: plan.question for name, plan in plans.items()}
         try:
             body, cost = self._call_decide(self._question(turn), criteria, settings)
