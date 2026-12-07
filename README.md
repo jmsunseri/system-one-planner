@@ -89,6 +89,10 @@ Two honest limits, both tested rather than assumed:
   composed), `OPAQUE` (7 — structured payloads such as `memory.operations`, written by the LLM).
 - The renderer keeps Hermes' full system prompt and tools; it is stopped from choosing a tool by a
   `tool_execution` gate, not by rewriting the request (rewriting would bust the prompt cache).
+- Hermes 0.23 prints `unknown manifest field(s) ignored: provides_middleware` at load. Both halves are
+  true: `hermes plugins validate` requires the field to prove the declared middleware matches what
+  `register()` registered, while the manifest loader's known-field list omits it. Declaring it is the
+  honest choice — dropping it makes validation fail — and the plugin loads and runs regardless.
 - Design record, decision log and build checklist: [`docs/design.md`](docs/design.md).
 
 ## Status

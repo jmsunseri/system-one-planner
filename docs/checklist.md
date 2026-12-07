@@ -9,9 +9,9 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done and verified · `[!
 
 - [x] **W0.1** `plugin.yaml` with the config schema from the plan — verify: `hermes plugins validate` passes all 15 checks.
 - [x] **W0.2** `register(ctx)` wiring the middleware and the `/planner` command — verify: `hermes plugins enable system-one-planner` succeeds in a scratch `HERMES_HOME` and `plugins list` shows it.
-- [ ] **W0.3** pass-through `llm_execution` that only checks `api_mode` — verify: `hermes chat --query 'Reply exactly ok'` replies normally and the log shows one middleware call with `api_mode="chat_completions"`.
+- [x] **W0.3** the middleware runs inside a real agent turn — verify: in a disposable clone profile, `hermes -p s1ptest chat -q "Reply exactly ok" --oneshot` replied `ok` with 0 tool calls, and `/planner` on the resumed session showed `#0 render needs_tool 0.01 $0.000051` — one live clef call inside Hermes' own loop. A scratch `HERMES_HOME` cannot do this: one host gateway serves every profile, so the proof needs a profile, not a home.
 - [x] **W0.4** `respond.assistant_response()` / `tool_call()` — verify: `pytest tests/test_respond.py` passes and the response is normalized by Hermes' own `ChatCompletionsTransport`.
-- [ ] **W0.5** disable the plugin and repeat W0.3 — verify: no middleware log line, identical reply.
+- [x] **W0.5** disabling leaves no residue — verify: after `hermes -p s1ptest plugins disable system-one-planner`, a fresh turn replied `ok` identically and `/planner` became "Unknown command", so the command and the middleware both unloaded. The disposable profile was deleted afterwards; the default profile was never touched.
 
 *Phase exit:* a plugin that can be turned on and off, fires per iteration, and can emit a tool call
 that Hermes executes.

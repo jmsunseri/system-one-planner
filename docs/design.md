@@ -107,6 +107,12 @@ Read these before writing code; each one changes a design choice.
     mistyping it: a required `list`/`object` is reported by `liquid.unsupported()` and the tool opens
     the creative window. The Liquid envelope and price are unverified, so the price default is `0.0`
     — under-reporting is recoverable, an invented price is not.
+17. **Verification needs a profile, not a `HERMES_HOME`.** One host gateway serves every profile, so a
+    scratch home cannot start its own and `hermes chat` there dies before serving. The working proof is
+    a disposable clone profile (`hermes profile create … --clone`, no messaging channels), where a real
+    turn showed one planner decision in `/planner`, and disabling it removed both the command and the
+    middleware. Same reasoning as the plugin docs' scratch-home advice, with the gateway constraint on
+    top.
 
 
 ---

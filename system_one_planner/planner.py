@@ -290,6 +290,13 @@ class Planner:
     def _record(self, turn: _Turn, decision, plan: ToolPlan | None, path: str, *,
                 fields: Iterable[str] = (), nulls: Mapping[str, float] | None = None,
                 cost: float = 0.0, note: str = "") -> None:
+        logger.debug(
+            "system-one-planner: iteration=%d path=%s tool=%s needs_tool=%s confidence=%s%s",
+            turn.iteration, path, plan.name if plan else "-",
+            f"{decision.needs_tool:.2f}" if decision and decision.needs_tool is not None else "?",
+            f"{decision.confidence:.2f}" if decision and decision.confidence is not None else "-",
+            f" note={note}" if note else "",
+        )
         self.decisions.add(
             Decision(
                 session_id=turn.session,
