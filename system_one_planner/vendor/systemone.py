@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable, Mapping
 
-from ..errors import AuthError, PlannerError, Throttled, Transient
+from ..errors import AuthError, PlannerError, Throttled, Transient, redact
 from . import http
 
 SYSTEM_ONE_PATH = "/v1/systemone"
@@ -59,7 +59,7 @@ def decide(
     if status >= 500:
         raise Transient(f"the decision endpoint failed (HTTP {status})")
     if status != 200:
-        raise PlannerError(f"the decision endpoint returned HTTP {status}: {content[:200]!r}")
+        raise PlannerError(redact(f"the decision endpoint returned HTTP {status}: {content[:200]!r}"))
     try:
         data = json.loads(content)
     except ValueError as error:

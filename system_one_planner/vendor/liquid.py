@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable, Mapping
 
-from ..errors import AuthError, PlannerError, Throttled, Transient
+from ..errors import AuthError, PlannerError, Throttled, Transient, redact
 from . import http
 
 SYSTEM_ONE_PATH = "/decisions/v1/systemone"
@@ -139,7 +139,7 @@ def extract(
         elif status in (401, 403):
             raise AuthError(f"Liquid rejected the key (HTTP {status})")
         else:
-            raise PlannerError(f"Liquid returned HTTP {status}: {message or content[:200]!r}")
+            raise PlannerError(redact(f"Liquid returned HTTP {status}: {message or content[:200]!r}"))
     raise last or PlannerError("Liquid failed twice")
 
 

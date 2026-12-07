@@ -15,7 +15,7 @@ import time
 from typing import Any, Callable, Mapping
 from urllib.parse import quote
 
-from ..errors import AuthError, PlannerError, QuotaExhausted, Throttled, Transient, UnknownFieldKey
+from ..errors import AuthError, PlannerError, QuotaExhausted, Throttled, Transient, UnknownFieldKey, redact
 from . import http
 
 API_BASE = "https://api.cloudflare.com/client/v4/accounts/"
@@ -130,7 +130,7 @@ def extract(
         elif status in (400, 422):
             raise UnknownFieldKey(f"Cloudflare rejected the field spec: {message or 'unknown field option'}")
         else:
-            raise PlannerError(f"Cloudflare returned HTTP {status}: {message or content[:200]!r}")
+            raise PlannerError(redact(f"Cloudflare returned HTTP {status}: {message or content[:200]!r}"))
         if attempt == 0:
             sleep(retry_after_seconds(response_headers))
     raise last or PlannerError("Cloudflare failed twice")
