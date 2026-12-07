@@ -78,8 +78,14 @@ def _default_extract(state, fields, settings, reference_date) -> Mapping[str, An
     )
 
 
-def key_of(turn: "_Turn") -> tuple[str, str]:
-    return (turn.session, turn.turn_id)
+def key_of(turn: "_Turn") -> str:
+    """What the planner remembers a turn by: the conversation, not the frame.
+
+    Hermes hands every LLM execution a new turn id, so keying on it made the planner forget between
+    frames — it re-asked the decision model on every frame of a task it could not help with (five
+    calls on one coding turn). The conversation is the unit that has a beginning: frame zero.
+    """
+    return turn.session
 
 
 @dataclass(frozen=True)
@@ -116,8 +122,8 @@ class Planner:
         extract_fn: ExtractFn | None = None,
         today: Callable[[], str] | None = None,
     ) -> None:
-        self._driving: dict[tuple[str, str], bool] = {}
-        self._last_call: dict[tuple[str, str], tuple[str, str]] = {}
+        self._driving: dict[str, bool] = {}
+        self._last_call: dict[str, tuple[str, str]] = {}
         self.load_settings = load_settings
         self.decisions = decisions
         self.ledger = ledger
@@ -164,7 +170,10 @@ class Planner:
             text=wire_state(state),
             state=state,
         )
-        key = (turn.session, turn.turn_id)
+        key = key_of(turn)
+        if turn.iteration == 0:
+            self._driving.pop(key, None)
+            self._last_call.pop(key, None)
         if self._driving.get(key) is False:
             # The model chose the last tool itself, so it is working, not asking for routing. Asking
             # clef here buys nothing and costs a decision call on every step of a long tool chain.

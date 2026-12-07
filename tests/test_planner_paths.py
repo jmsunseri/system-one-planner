@@ -301,7 +301,7 @@ def echoing_planner(**kwargs):
 
 def test_a_tool_result_that_answers_the_question_ends_the_turn_without_the_llm():
     subject = echoing_planner()
-    subject._driving[("s1", "t1")] = True   # the planner synthesised the call that just ran
+    subject._driving["s1"] = True   # the planner synthesised the call that just ran
     result, nxt = run(subject, request_after_tool(), **CTX)
     assert nxt.calls == []
     assert result.choices[0].message.content == "Sun Dec  7 20:15:02 CST 2026"
@@ -310,7 +310,7 @@ def test_a_tool_result_that_answers_the_question_ends_the_turn_without_the_llm()
 
 def test_echo_is_off_unless_the_setting_is_on():
     subject = planner(clef_none())
-    subject._driving[("s1", "t1")] = True
+    subject._driving["s1"] = True
     result, nxt = run(subject, request_after_tool(), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
@@ -318,14 +318,14 @@ def test_echo_is_off_unless_the_setting_is_on():
 def test_a_document_is_never_pasted_at_the_user():
     long_output = "\n".join(f"row {n}" for n in range(30))
     subject = echoing_planner()
-    subject._driving[("s1", "t1")] = True
+    subject._driving["s1"] = True
     result, nxt = run(subject, request_after_tool(result=long_output), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
 
 def test_a_tool_that_is_not_whitelisted_is_never_echoed():
     subject = echoing_planner()
-    subject._driving[("s1", "t1")] = True
+    subject._driving["s1"] = True
     result, nxt = run(subject, request_after_tool(tool="web_search"), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
 
@@ -367,3 +367,12 @@ def test_a_tool_that_cannot_finish_the_turn_does_not_interrupt_the_model():
                        {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get)
     result, nxt = run(planner(clef("time"), cfg=default), request(), **CTX)
     assert result == "llm-response" and len(nxt.calls) == 1
+
+
+def test_one_decision_per_conversation_not_per_frame():
+    """Hermes gives every frame a new turn id; keying on it re-asked on every frame (5 calls/task)."""
+    subject = planner(clef_none())
+    run(subject, request(), **CTX)
+    first = run(subject, request(), **CTX)[1]
+    second = run(subject, request(), **CTX)[1]
+    assert len(first.calls) == 1 and len(second.calls) == 1   # passed through, not re-decided

@@ -1,0 +1,31 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 24.9,
+  "turn_seconds": 14.19,
+  "model_turns": 4,
+  "tool_runs": 3,
+  "empty_writes": 0,
+  "model_tokens": 81567,
+  "exit_code": 0,
+  "input_tokens": 35758,
+  "output_tokens": 497,
+  "cache_read_tokens": 45312,
+  "api_calls": 4,
+  "session_id": "local-8aab8e3df700daa17f450573051ad0a30e1515f9fa3c800181ba012bd21af8a8",
+  "planner_calls": 2,
+  "planner_usd": 0.00055197,
+  "outcome": {
+    "answer_chars": 1303
+  },
+  "stdout_tail": [
+    "Session:        local-8aab8e3df700daa17f450573051ad0a30e1515f9fa3c800181ba012bd21af8a8",
+    "Duration:       17s",
+    "Messages:       8 (1 user, 6 tool calls)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-2"
+}

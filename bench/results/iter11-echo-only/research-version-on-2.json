@@ -1,0 +1,27 @@
+{
+  "task": "research-version",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 33.9,
+  "turn_seconds": 27.71,
+  "exit_code": 0,
+  "input_tokens": 123463,
+  "output_tokens": 1518,
+  "cache_read_tokens": 117000,
+  "api_calls": 6,
+  "session_id": "local-c8024e5d8d4ea350406d35ba87665dbfbe040540fe16763d07f3fc8eed4038cf",
+  "planner_calls": 5,
+  "planner_usd": 0.00048452,
+  "outcome": {
+    "answer_chars": 761
+  },
+  "stdout_tail": [
+    "- v0.23.6 is a patch rollup of ~586 PRs since v0.23.5; the curated notes are deferred to v0.24.0.",
+    "",
+    "A third-party tracker (releasebot.io) also lists v0.23.6, consistent with the GitHub API."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-on-2"
+}
