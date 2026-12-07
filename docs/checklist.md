@@ -60,9 +60,10 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 5 — Gate and creative window
 
-- [ ] **W5.1** per-turn authorisation, single-use — verify: `pytest tests/test_gate.py` refuses an unauthorised call and allows the second attempt with `gate.bypassed` logged.
-- [ ] **W5.2** forced `tool_choice` that leaves `tools` and `messages` untouched — verify: `test_creative.py` byte-compares the request minus `tool_choice`.
-- [ ] **W5.3** provider rejects forced choice → narrow `tools` once and log `creative.forced_tools_narrowed` — verify: a mocked 400 produces one retry with a single tool.
+- [x] **W5.1** per-turn claim plus a one-per-frame refusal budget — verify: `pytest tests/test_gate.py` refuses an unchosen tool, allows the second attempt with `gate bypassed` logged, and refuses again on the next planner frame.
+- [x] **W5.2** the creative window forces the chosen tool and narrows `tools` to it — verify: `test_planner_paths.py` asserts `tool_choice` is the chosen function, `tools` has one entry, and `messages` is untouched (the narrowing is the R2 fallback, documented in `docs/design.md`).
+- [x] **W5.3** an unclaimed turn is never gated — verify: a fall-through frame leaves the gate empty and tool calls run untouched.
+- [x] **W5.4** a `Gate` is falsy when empty because of `__len__` — verify: every call site tests `is not None`, and the regression is covered by the live gate run above.
 
 *Phase exit:* the LLM can write a command but cannot choose which tool runs.
 

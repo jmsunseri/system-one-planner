@@ -21,6 +21,7 @@ from .decisions import Decision, DecisionLog
 from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools
 from .errors import PlannerError
 from .extract import Answer, arguments, needs_llm, normalise
+from .gate import Gate
 from .ledger import Caps, Ledger
 from .respond import assistant_response, tool_call
 from .state import build_state, wire_state
@@ -81,6 +82,7 @@ class Planner:
         load_settings: Callable[[], settings_mod.Settings],
         decisions: DecisionLog,
         ledger: Ledger | None = None,
+        gate: Gate | None = None,
         overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None,
         decide_fn: DecideFn | None = None,
         extract_fn: ExtractFn | None = None,
@@ -89,6 +91,7 @@ class Planner:
         self.load_settings = load_settings
         self.decisions = decisions
         self.ledger = ledger
+        self.gate = gate
         self._overrides = overrides if overrides is not None else {}
         self.decide_fn = decide_fn or _default_decide
         self.extract_fn = extract_fn or _default_extract
@@ -138,6 +141,8 @@ class Planner:
             return self._render(next_call, request, turn, note=f"decide failed: {type(error).__name__}")
 
         decision = decide_mod.parse(body, criteria)
+        if self.gate is not None:  # the planner now owns this turn: unauthorised tool calls get refused
+            self.gate.claim(turn.session, turn.turn_id)
         if not decision.wants_tool:
             return self._render(next_call, request, turn, decision=decision, cost=cost)
         if decision.confidence < MIN_TOOL_CONFIDENCE:
@@ -170,6 +175,8 @@ class Planner:
             )
             if not missing:
                 self._record(turn, decision, plan, "extract", args, cost=total)
+                if self.gate is not None:
+                    self.gate.authorise(turn.session, turn.turn_id, plan.name)
                 return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
             if not needs_llm(plan, missing):
                 return self._render(next_call, request, turn, decision=decision, plan=plan, cost=total,
@@ -180,6 +187,8 @@ class Planner:
             return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
         if not plan.fields:
             self._record(turn, decision, plan, "extract", {}, cost=cost)
+            if self.gate is not None:
+                self.gate.authorise(turn.session, turn.turn_id, plan.name)
             return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, {})])
         return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
                             note="extraction unconfigured")
@@ -201,6 +210,8 @@ class Planner:
             "tool_choice": {"type": "function", "function": {"name": plan.name}},
         }
         self._record(turn, decision, plan, "creative", {}, cost=cost, note=note)
+        if self.gate is not None:
+            self.gate.authorise(turn.session, turn.turn_id, plan.name)
         return next_call(narrowed)
 
     def _render(self, next_call, request, turn: _Turn, *, decision=None, plan: ToolPlan | None = None,
@@ -266,11 +277,13 @@ class Planner:
 
 
 def make_llm_execution(ctx: Any, *, decisions: DecisionLog, ledger: Ledger | None = None,
+                       gate: Gate | None = None,
                        overrides: Mapping[str, Any] | Callable[[], Mapping[str, Any]] | None = None):
     planner = Planner(
         load_settings=lambda: settings_mod.load(ctx),
         decisions=decisions,
         ledger=ledger,
+        gate=gate,
         overrides=overrides,
     )
     return planner.on_llm_execution

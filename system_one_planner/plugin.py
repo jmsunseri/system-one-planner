@@ -8,6 +8,7 @@ from typing import Any
 
 from .decisions import Decision, DecisionLog
 from .derive import load_overrides
+from .gate import REFUSAL, Gate
 from .ledger import Caps, Ledger
 from .planner import make_llm_execution
 from .settings import DEFAULT_OVERRIDES_FILE
@@ -58,13 +59,38 @@ def _overrides_loader(ctx: Any):
     return load
 
 
+def make_tool_execution(gate: Gate):
+    """Refuse a tool call the planner did not choose; allow the second try as a safety valve."""
+
+    def on_tool_execution(tool_name: str, args: dict[str, Any], next_call, **context: Any) -> Any:
+        session = str(context.get("session_id") or "")
+        turn = str(context.get("turn_id") or "")
+        if not gate.claimed(session, turn):
+            return next_call(args)
+        if gate.take(session, turn, tool_name):
+            return next_call(args)
+        if gate.refuse(session, turn) == 1:
+            logger.debug("system-one-planner: refused %s (the planner chose no tool)", tool_name)
+            return REFUSAL
+        logger.warning(
+            "system-one-planner: gate bypassed for '%s' — a second unauthorised call in one turn", tool_name
+        )
+        return next_call(args)
+
+    return on_tool_execution
+
+
 def register(ctx: Any) -> None:
     decisions = DecisionLog()
     ledger = Ledger(_ledger_path())
+    gate = Gate()
     ctx.register_middleware(
         "llm_execution",
-        make_llm_execution(ctx, decisions=decisions, ledger=ledger, overrides=_overrides_loader(ctx)),
+        make_llm_execution(
+            ctx, decisions=decisions, ledger=ledger, gate=gate, overrides=_overrides_loader(ctx)
+        ),
     )
+    ctx.register_middleware("tool_execution", make_tool_execution(gate))
     ctx.register_command(
         "planner",
         make_planner_command(decisions, ledger, ctx),
