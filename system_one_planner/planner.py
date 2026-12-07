@@ -20,7 +20,7 @@ from . import decide as decide_mod
 from . import modes as modes_mod
 from . import settings as settings_mod
 from .decisions import Decision, DecisionLog
-from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools
+from .derive import EXTRACT, OPAQUE, PROBE, ToolPlan, plan_tools, worth_extracting
 from .errors import PlannerError
 from .extract import Answer, arguments, needs_llm, normalise
 from .gate import Gate
@@ -190,8 +190,9 @@ class Planner:
         if self.gate is not None:  # acting on a plan: unauthorised calls get refused from here
             self.gate.claim(turn.session, turn.turn_id)
         if plan.kind in (EXTRACT, PROBE) and plan.fields and settings.extraction.usable:
-            # A plain string is asked about too: clairic's grounding decides whether the user said it
-            # (extract) or the LLM must write it (creative), which is the whole point of PROBE.
+            if not worth_extracting(plan):
+                return self._payload(next_call, request, turn, decision, plan, cost=cost,
+                                     note="one plain string: the model writes it")
             fields = dict(plan.fields)
             if settings.extraction.vendor == "liquid":
                 blocked = tuple(name for name in liquid.unsupported(fields) if name in plan.required)

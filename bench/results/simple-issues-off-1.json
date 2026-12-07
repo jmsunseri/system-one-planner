@@ -4,22 +4,21 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 23.9,
+  "seconds": 19.1,
+  "turn_seconds": 12.73,
   "exit_code": 0,
-  "input_tokens": 103203,
-  "output_tokens": 1032,
-  "cache_read_tokens": 84266,
-  "api_calls": 5,
-  "session_id": "local-d7f75fc7d030982f4fa2f60e74a0c6e0f5ed1a40ba9274ed3fede9a540e52343",
+  "input_tokens": 82062,
+  "output_tokens": 837,
+  "cache_read_tokens": 80278,
+  "api_calls": 4,
+  "session_id": "local-9822e5f4988bc5b3b04e4726bea41e93a864631d75b93914d098f470eab36739",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 220
+    "answer_chars": 210
   },
   "stdout_tail": [
-    "No open issues. `jmsunseri/system-one-planner` has issues enabled and zero issues in any state (0 open, 0 closed) \u2014 nothing to list.",
-    "",
-    "Note: the repo is public and reads worked unauthenticated; I never needed credentials."
+    "None. jmsunseri/system-one-planner has zero open issues \u2014 and zero issues of any state (none closed either). Issues are enabled on the repo (it's public), so the empty result is real, not a permission artifact."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-1"

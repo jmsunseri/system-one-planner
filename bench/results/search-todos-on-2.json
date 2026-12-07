@@ -4,23 +4,24 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 13.9,
+  "seconds": 13.8,
+  "turn_seconds": 8.14,
   "exit_code": 0,
-  "input_tokens": 20253,
-  "output_tokens": 40,
-  "cache_read_tokens": 19816,
+  "input_tokens": 26795,
+  "output_tokens": 285,
+  "cache_read_tokens": 26062,
   "api_calls": 2,
-  "session_id": "local-26acd3aca5a10823d3be6502431ca9f4a9aff2d213775a64484a2200b70e09af",
-  "planner_calls": 3,
-  "planner_usd": 0.00357624,
+  "session_id": "local-d4acca0c77532e1639dd9ebe2f7f7bc827ccf48de8279ccb40344c4d9fe6e536",
+  "planner_calls": 2,
+  "planner_usd": 0.00011374,
   "outcome": {
-    "answer_chars": 88,
+    "answer_chars": 91,
     "says_two": true
   },
   "stdout_tail": [
     "",
-    "  a.py:1  # TODO: tighten this loop",
-    "  b.py:1  # TODO: delete me"
+    "  b.py:1  # TODO: delete me",
+    "  a.py:1  # TODO: tighten this loop"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-on-2"

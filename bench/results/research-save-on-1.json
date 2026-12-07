@@ -1,0 +1,29 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 34.0,
+  "turn_seconds": 27.68,
+  "exit_code": 0,
+  "input_tokens": 123875,
+  "output_tokens": 1667,
+  "cache_read_tokens": 119282,
+  "api_calls": 10,
+  "session_id": "local-44fba629d403d7f9cd2d58bb6cae3a43b653cfd85d774b89d7ca381ec426039e",
+  "planner_calls": 9,
+  "planner_usd": 0.00548445,
+  "outcome": {
+    "answer_chars": 371,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- Chosun Biz, Dec 7, 2026 \u2014 \"Taiwan outpaces Korea as chip production boosts growth\" (Taiwan Q3 GDP +14.39% vs Korea's 3.4%)",
+    "- Focus Taiwan, Dec 2, 2026 \u2014 \"Taiwan's central bank set to raise rates twice by end Q1 2027: Fubon Financial\" (2027 GDP growth forecast 6\u20136.5%)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

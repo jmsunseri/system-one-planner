@@ -4,20 +4,21 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 7.3,
+  "seconds": 11.7,
+  "turn_seconds": 3.33,
   "exit_code": 0,
-  "input_tokens": 19934,
-  "output_tokens": 144,
-  "cache_read_tokens": 19804,
+  "input_tokens": 19938,
+  "output_tokens": 116,
+  "cache_read_tokens": 2348,
   "api_calls": 1,
-  "session_id": "local-7924ed98d919ff17130a715e61634612cd9bd015d9ce414282d5a9b4105bf416",
+  "session_id": "local-e2a61b073d2afffefe06000ccfbdd10366605494d611742a4974f649e998951e",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 453
+    "answer_chars": 398
   },
   "stdout_tail": [
-    "A decision model takes a structured, typed representation of a state and returns an explicit, inspectable answer such as a distribution over actions, outcomes, or values, with its reasoning defined by rules or fitted parameters rather than free text. A language model instead predicts the next token from learned statistical patterns over text, so its output is fluent and general-purpose but probabilistic and ungrounded unless something constrains it."
+    "A decision model represents a state, the available actions, and their outcomes or values explicitly, so it can be queried to rank choices or simulate consequences under stated assumptions. A language model instead learns a probability distribution over token sequences and generates plausible text, which can inform a decision but carries no built-in ground truth about states, actions, or results."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-off-1"

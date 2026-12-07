@@ -115,6 +115,23 @@ def field_kind(spec: Mapping[str, Any]) -> str:
     return "constrained" if str(spec.get("type")) in _CONSTRAINED_FIELD_TYPES else "plain"
 
 
+def worth_extracting(plan: ToolPlan) -> bool:
+    """Justin's routing rule, as code: one ordinary string is the model's to write.
+
+    "if the only input is an ordinary string then use an llm 100% of the time. if there are multiple
+    arguments then extract." A plain string is the one kind extraction cannot add anything to when
+    the user did not say it — and a single-argument tool is the shape where the extractor used to run
+    for a second and then hand the value back to the model anyway.
+    """
+    if not plan.fields:
+        return False
+    if len(plan.required) > 1:
+        return True
+    if not plan.required:
+        return any(name not in plan.generative for name in plan.fields)
+    return any(name not in plan.generative for name in plan.required)
+
+
 def plan_tool(tool: Mapping[str, Any], override: Mapping[str, Any] | None = None) -> ToolPlan:
     """One tool's plan. ``override`` is the escape hatch for a tool that lies about itself."""
     function = _function(tool)

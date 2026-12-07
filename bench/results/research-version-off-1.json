@@ -4,22 +4,23 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 22.8,
+  "seconds": 21.8,
+  "turn_seconds": 15.56,
   "exit_code": 0,
-  "input_tokens": 111137,
-  "output_tokens": 1093,
-  "cache_read_tokens": 107228,
+  "input_tokens": 114959,
+  "output_tokens": 878,
+  "cache_read_tokens": 110126,
   "api_calls": 5,
-  "session_id": "local-b8a6160f93c65ec2bc0050ce0816bdec507c41cb423832dc45188b06b18df858",
+  "session_id": "local-78c7ec81493a212daa8f366b0d3299f21d76c25a26a205409b6331df8b4ef322",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 487
+    "answer_chars": 438
   },
   "stdout_tail": [
-    "https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
+    "URL: https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
     "",
-    "Verified against the GitHub API (`/repos/NousResearch/hermes-agent/releases/latest` \u2192 tag_name `v0.23.6`, prerelease false). Note there is a newer build on the releases list \u2014 `canary.20261204T064749Z-v0.23.6` (Dec 4) \u2014 but it's flagged prerelease/canary, so v0.23.6 remains the current stable tag. Previous stable was v0.23.5 (Nov 28)."
+    "Published 2026-12-02T05:35:59Z (release notes title it Dec 1, 2026). Confirmed against the GitHub API's `releases/latest` endpoint, not just search snippets: the only thing above it in the release feed is a canary pre-release (`canary.20261204T064749Z-v0.23.6`), so v0.23.6 is the newest stable tag."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-off-1"

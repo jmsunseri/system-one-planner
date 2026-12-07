@@ -4,22 +4,23 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 27.4,
+  "seconds": 20.0,
+  "turn_seconds": 14.33,
   "exit_code": 0,
-  "input_tokens": 119760,
-  "output_tokens": 2607,
-  "cache_read_tokens": 94830,
-  "api_calls": 5,
-  "session_id": "local-f6facb5c0a9d2e6f6b3a1f9de172647ab0264127cfa9c8c2b8b13d3172f064da",
+  "input_tokens": 85982,
+  "output_tokens": 1446,
+  "cache_read_tokens": 83068,
+  "api_calls": 4,
+  "session_id": "local-43f8e3bb56d54837077982ef0c256e2b5aa040ba7750627d2d77f5c2819c33b3",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 755
+    "answer_chars": 1017
   },
   "stdout_tail": [
-    "  2  bench/tasks.json      the benchmark task prompts (including this exact request)",
+    "- Comment-form grep for FIXME/XXX/HACK \u2192 exit 1, no matches.",
     "",
-    "No FIXME, XXX, or HACK markers exist either. The fixture directory those two \"# TODO\" lines would create (searchme/a.py, searchme/b.py) isn't present on disk \u2014 bench/run.py only generates it at benchmark run time. So if you're counting real TODOs to clean up: there are none, and nothing to remove."
+    "So if you're hunting cleanup targets: there is nothing to remove. If you wanted the raw grep count, it's 20."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-off-1"

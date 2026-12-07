@@ -4,23 +4,24 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 14.6,
+  "seconds": 12.1,
+  "turn_seconds": 6.31,
   "exit_code": 0,
-  "input_tokens": 81553,
-  "output_tokens": 526,
-  "cache_read_tokens": 80560,
-  "api_calls": 4,
-  "session_id": "local-d820a98955de6bb843f338672d1c0b01e44bc074874b49bb94ca23eec913353a",
+  "input_tokens": 40217,
+  "output_tokens": 190,
+  "cache_read_tokens": 22206,
+  "api_calls": 2,
+  "session_id": "local-a241c31aec3086c51ec53483fd784b6f11e090828ea800ba84bd12192438a938",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 205,
+    "answer_chars": 249,
     "says_two": true
   },
   "stdout_tail": [
-    "  b.py:1  # TODO: delete me",
     "",
-    "c.txt (\"nothing to see\") has no TODO. Verified with a raw grep -r as well \u2014 same two hits, nothing hidden or missed."
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1/searchme/a.py:1 \u2014 `# TODO: tighten this loop`",
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1/searchme/b.py:1 \u2014 `# TODO: delete me`"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1"

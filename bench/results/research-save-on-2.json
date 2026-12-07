@@ -1,0 +1,27 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 30.3,
+  "turn_seconds": 23.98,
+  "exit_code": 0,
+  "input_tokens": 75074,
+  "output_tokens": 843,
+  "cache_read_tokens": 53576,
+  "api_calls": 8,
+  "session_id": "local-bb13ca24333cbcde02ecaa654f9b77ad56f4fe2d53e3dcedb0c1d7578d53419f",
+  "planner_calls": 9,
+  "planner_usd": 0.00547893,
+  "outcome": {
+    "answer_chars": 101,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done \u2014 two links saved to /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2/urls.md."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

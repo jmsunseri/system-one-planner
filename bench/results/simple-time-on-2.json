@@ -4,20 +4,21 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 15.1,
+  "seconds": 12.2,
+  "turn_seconds": 6.44,
   "exit_code": 0,
-  "input_tokens": 26616,
-  "output_tokens": 95,
-  "cache_read_tokens": 8144,
+  "input_tokens": 26589,
+  "output_tokens": 84,
+  "cache_read_tokens": 26308,
   "api_calls": 2,
-  "session_id": "local-cfbf1283863ad6b2dd10af4c973116f67ecf569f7e2defb7e89fd165eb9bf131",
-  "planner_calls": 3,
-  "planner_usd": 0.00070493,
+  "session_id": "local-5b69da9bc944d909c854c3d6546982ed9aecc964b797c40c590fcd265c9e53af",
+  "planner_calls": 2,
+  "planner_usd": 0.00010517,
   "outcome": {
-    "answer_chars": 59
+    "answer_chars": 50
   },
   "stdout_tail": [
-    "It's 16:10:54 CST (UTC+08:00) on Monday, December 07, 2026."
+    "4:51 PM CST (UTC+08:00), Monday, December 7, 2026."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-time-on-2"

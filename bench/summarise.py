@@ -4,7 +4,9 @@
 
 Medians, not means: one network hiccup should not become a headline. Costs are the planner's own
 vendor calls in USD; the main model's price is not configured in this profile, so its side is
-reported in tokens and calls.
+reported in tokens and calls. Time is the turn the agent ran (`turn_seconds`: first message to last),
+not the wall clock around the subprocess, which carries six to eight seconds of Hermes start-up that
+both arms pay.
 """
 
 from __future__ import annotations
@@ -46,14 +48,16 @@ def r_ok(check: dict) -> bool:
 
 def main() -> None:
     grouped = load()
-    print("| task | arm | runs | median wall clock | LLM calls | input tokens | output tokens | planner calls | planner cost / run | outcome |")
+    print("| task | arm | runs | median turn time | LLM calls | input tokens | output tokens | planner calls | planner cost / run | outcome |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for task in ORDER:
         for arm in ARMS:
             records = grouped.get((task, arm), [])
             if not records:
                 continue
-            seconds = statistics.median(r["seconds"] for r in records)
+            spans = [r.get("turn_seconds") if r.get("turn_seconds") is not None else r["seconds"]
+                     for r in records]
+            seconds = statistics.median(spans)
             calls = statistics.median(r["api_calls"] or 0 for r in records)
             tokens_in = statistics.median(r["input_tokens"] or 0 for r in records)
             tokens_out = statistics.median(r["output_tokens"] or 0 for r in records)

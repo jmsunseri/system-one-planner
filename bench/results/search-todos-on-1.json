@@ -4,23 +4,24 @@
   "arm": "on",
   "repeat": 1,
   "profile": "bench-on",
-  "seconds": 18.8,
+  "seconds": 16.7,
+  "turn_seconds": 10.51,
   "exit_code": 0,
-  "input_tokens": 40869,
-  "output_tokens": 240,
-  "cache_read_tokens": 40088,
-  "api_calls": 3,
-  "session_id": "local-3e62b0b7a0dd691a8a27c0d36e4d20b8c984a4515608041b93288f18749bad52",
-  "planner_calls": 4,
-  "planner_usd": 0.00364403,
+  "input_tokens": 26712,
+  "output_tokens": 254,
+  "cache_read_tokens": 11112,
+  "api_calls": 2,
+  "session_id": "local-1109a4434adbd7af961a465db8b28331b74e2a996a85c3b64d5e4d7995a19fc9",
+  "planner_calls": 2,
+  "planner_usd": 0.00011374,
   "outcome": {
-    "answer_chars": 186,
+    "answer_chars": 243,
     "says_two": true
   },
   "stdout_tail": [
     "",
-    "  a.py:1  # TODO: tighten this loop",
-    "  b.py:1  # TODO: delete me"
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-on-1/searchme/a.py:1 \u2014 `# TODO: tighten this loop`",
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-on-1/searchme/b.py:1 \u2014 `# TODO: delete me`"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-on-1"

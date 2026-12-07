@@ -1,0 +1,28 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 34.5,
+  "exit_code": 0,
+  "input_tokens": 142861,
+  "output_tokens": 1352,
+  "cache_read_tokens": 136816,
+  "api_calls": 6,
+  "session_id": "local-85d5bb59b00a4336c42b2d8142bb14223a2256d1beb590d427b58712e5a0172a",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 378,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Central bank intervention sends Taiwan's forex reserves down for 3rd straight month",
+    "",
+    "File: /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1/urls.md"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1"
+}

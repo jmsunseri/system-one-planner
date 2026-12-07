@@ -4,25 +4,26 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 41.9,
+  "seconds": 42.7,
+  "turn_seconds": 36.39,
   "exit_code": 0,
-  "input_tokens": 264180,
-  "output_tokens": 2862,
-  "cache_read_tokens": 259936,
-  "api_calls": 12,
-  "session_id": "local-ed03de8323729cab7edf691ebc777f306c40285a44d01613dfc710c1c968df16",
+  "input_tokens": 236592,
+  "output_tokens": 2081,
+  "cache_read_tokens": 213966,
+  "api_calls": 11,
+  "session_id": "local-e268e42f7b753679a1e4a868f484cd0075d2c0b1ca4a98601332b0b359259aab",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 2050,
+    "answer_chars": 1255,
     "artifact": true,
     "tests_pass": true,
-    "tests_tail": "8 passed in 0.08s"
+    "tests_tail": "6 passed in 0.06s"
   },
   "stdout_tail": [
-    "    tests/test_fib.py::test_fib_rejects_negative PASSED                      [100%]",
+    "  ============================== 6 passed in 0.09s ===============================",
     "",
-    "    ============================== 8 passed in 0.10s ==============================="
+    "Note: it passed first run; no test failures needed fixing. pytest was not installed system-wide, so a .venv was created inside the repo (excluded from the source layout listing above)."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2"

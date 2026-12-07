@@ -4,22 +4,23 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 30.6,
+  "seconds": 33.9,
+  "turn_seconds": 27.71,
   "exit_code": 0,
-  "input_tokens": 105140,
-  "output_tokens": 1528,
-  "cache_read_tokens": 104238,
+  "input_tokens": 123463,
+  "output_tokens": 1518,
+  "cache_read_tokens": 117000,
   "api_calls": 6,
-  "session_id": "local-69f6871adc62acb51c14a5b533d6f494e7715dd6e39d02c19f8cefc6c5f44c67",
-  "planner_calls": 7,
-  "planner_usd": 0.00119259,
+  "session_id": "local-c8024e5d8d4ea350406d35ba87665dbfbe040540fe16763d07f3fc8eed4038cf",
+  "planner_calls": 5,
+  "planner_usd": 0.00048452,
   "outcome": {
-    "answer_chars": 1406
+    "answer_chars": 761
   },
   "stdout_tail": [
-    "So: I can't give you the version number. It's a patch tag directly above v0.23.5, but I won't guess whether that's v0.23.6, v0.23.7, or something else.",
+    "- v0.23.6 is a patch rollup of ~586 PRs since v0.23.5; the curated notes are deferred to v0.24.0.",
     "",
-    "Authoritative URL to check: https://github.com/NousResearch/hermes-agent/releases/latest \u2014 that redirects straight to the current stable tag. If you re-run me once the tooling is responsive, I'll pull the exact tag and publish date."
+    "A third-party tracker (releasebot.io) also lists v0.23.6, consistent with the GitHub API."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-on-2"

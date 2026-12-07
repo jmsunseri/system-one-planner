@@ -1,0 +1,30 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 54.5,
+  "turn_seconds": 48.06,
+  "exit_code": 0,
+  "input_tokens": 253201,
+  "output_tokens": 2914,
+  "cache_read_tokens": 227906,
+  "api_calls": 12,
+  "session_id": "local-b1f1706104f4e3416abaa9352314c17130a36a150f755efa1b762f3ff65250dc",
+  "planner_calls": 7,
+  "planner_usd": 0.00249891,
+  "outcome": {
+    "answer_chars": 2163,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "10 passed in 0.29s"
+  },
+  "stdout_tail": [
+    "    ============================== 10 passed in 0.39s ==============================",
+    "",
+    "Note: `.venv` lives inside `repo/`, so add it to `.gitignore` before committing."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2"
+}

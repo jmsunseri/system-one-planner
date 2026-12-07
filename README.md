@@ -108,29 +108,25 @@ Two honest limits, both tested rather than assumed:
 ## Measured: faster or cheaper?
 
 Neither, on the tasks in [`docs/benchmarks.md`](docs/benchmarks.md) — stock Hermes against the planner,
-same model, same toolsets, every run committed:
+same model, same toolsets, every run committed. Time is the turn the agent ran, not the wall clock
+around the process, which carries 6–8 s of start-up both arms pay.
 
-- **Slower by 24–68%.** Every turn pays a clef call before the model runs, and the tool loop can add
-  iterations (chat: 7.3 s → 12.0 s; coding: 38 s → 52 s).
-- **Not one model call saved**, including the simple cases: "what time is it", "how many lines in
-  planner.py", "find every TODO", "any issues on the repo". Each needs a payload the model must
-  write, so both calls are paid.
-- **Tokens do fall where extraction grounds a value** in the request: 30.6k against 60.9k on the
-  multi-argument search, 65.2k against 91.9k on the TODO hunt.
-- **Its own bill is extraction, and it is now bounded.** Extraction used to read the whole turn
-  (8,000 characters) on every pass; it now reads the request, the last reply and the last tool
-  result, `extract_state_chars`. On the coding task the planner's spend fell from a $0.017 median to
-  $0.0077, with the wall clock from 53–75 s to 47–52 s.
+- **Slower by 8–70%, median about a third.** A planner turn adds two or three vendor calls; the rest
+  of the difference is the loop taking a different path (chat: 4.4 s → 5.4 s; coding: 38.9 s → 42.0 s).
+- **Fewer tokens in seven of nine tasks**, because the decision arrives with a grounded argument
+  instead of a re-read of the toolset: 26.6k against 40.0k on trivial lookups, 160.6k against 227.8k
+  on the coding task — which also made *fewer* model calls (8.5 against 10.5) and passed its tests.
+- **Its own bill is now small.** A single-argument tool no longer calls the extractor at all, which
+  took "what time is it" from $0.00084 to $0.0001 and "how many lines in planner.py" from $0.0011 to
+  $0.0001. Extraction reads a bounded recent state instead of the whole turn. The worst case left is
+  a tool with several arguments: `research-save` at $0.0055 a run.
+- **Correctness was equal in every cell** — 18 of 18 planner runs produced the artifact or the answer.
 
-Two costs remain visible in the receipts and are not fixed: clef is asked on every iteration and
-often returns low confidence on a simple tool set (`read_file` versus `terminal`, 0.44–0.52), and
-extraction asks about optional arguments the user never mentioned — five fields, 21 passes, for one
-`search_files` call.
-
-What the benchmark did buy is a real bug. The planner used to claim the turn even when its tool
-choice fell below `min_confidence`, so the gate refused every tool the model tried and a coding task
-produced nothing three runs out of three. The gate now follows the decision, not the attempt. Same
-task after the fix: 3/3.
+The benchmark also bought two real fixes. The gate used to claim a turn even when clef's tool choice
+fell below `min_confidence`, so it refused every tool the model tried and a coding task produced
+nothing three runs out of three; it now follows the decision, not the attempt. And the extractor no
+longer runs on a lone string — 1.2 s typically, 16 s under load — for an answer the model had to
+write anyway.
 
 ## Limits worth knowing
 

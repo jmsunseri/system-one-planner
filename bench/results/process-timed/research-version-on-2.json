@@ -1,0 +1,26 @@
+{
+  "task": "research-version",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 30.6,
+  "exit_code": 0,
+  "input_tokens": 105140,
+  "output_tokens": 1528,
+  "cache_read_tokens": 104238,
+  "api_calls": 6,
+  "session_id": "local-69f6871adc62acb51c14a5b533d6f494e7715dd6e39d02c19f8cefc6c5f44c67",
+  "planner_calls": 7,
+  "planner_usd": 0.00119259,
+  "outcome": {
+    "answer_chars": 1406
+  },
+  "stdout_tail": [
+    "So: I can't give you the version number. It's a patch tag directly above v0.23.5, but I won't guess whether that's v0.23.6, v0.23.7, or something else.",
+    "",
+    "Authoritative URL to check: https://github.com/NousResearch/hermes-agent/releases/latest \u2014 that redirects straight to the current stable tag. If you re-run me once the tooling is responsive, I'll pull the exact tag and publish date."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-on-2"
+}

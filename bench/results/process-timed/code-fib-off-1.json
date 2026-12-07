@@ -1,0 +1,29 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 34.3,
+  "exit_code": 0,
+  "input_tokens": 130382,
+  "output_tokens": 2665,
+  "cache_read_tokens": 108540,
+  "api_calls": 6,
+  "session_id": "local-a0e84d0d207488733290ed374848dac4a51efaa4b140d42246c2ae2f3cdeb207",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 2080,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "10 passed in 0.29s"
+  },
+  "stdout_tail": [
+    "    ============================== 10 passed in 0.40s ==============================",
+    "",
+    "No test iteration was needed \u2014 the first run was green."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-1"
+}

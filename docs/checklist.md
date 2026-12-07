@@ -123,6 +123,14 @@ through Workers AI, and both are priced, capped and refused without touching the
   (default 2,000); four tests in `tests/test_extract_state.py` pin it, and the coding task's planner
   spend fell from a $0.017 median to $0.0077 with the wall clock from 53–75 s to 47–52 s.
 
+- [x] **W10.6** the harness times the turn, not the process — verify: `turn_span()` in
+  `bench/run.py` reads the session's first and last message timestamps from `state.db`; the table's
+  median turn time is 4.4 s where the process wall clock was 11–12 s, and both numbers are recorded
+  (`seconds`, `turn_seconds`).
+- [x] **W10.7** one ordinary string never reaches the extractor — verify: `worth_extracting()` in
+  `derive.py`, three tests in `tests/test_derive.py` and one in `tests/test_extract_state.py`; the
+  simple cases fell from $0.00084 and $0.0011 of planner spend to $0.0001 each.
+
 ## Definition of done
 
 A user can `hermes plugins install jmsunseri/system-one-planner`, point the decision block at a

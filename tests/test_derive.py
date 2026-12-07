@@ -121,3 +121,35 @@ def test_field_kind_follows_the_spec_that_is_actually_sent():
     assert field_kind({"type": "enum", "enum": ["a"]}) == "constrained"
     assert field_kind({"type": "number"}) == "constrained"
     assert field_kind({"type": "text"}) == "plain"
+
+
+def test_one_plain_string_is_the_models_to_write():
+    """Justin's rule: a single ordinary string never goes to the extractor."""
+    from system_one_planner.derive import worth_extracting
+
+    single = plan_tool({"name": "terminal", "description": "Run a shell command.",
+                        "parameters": {"type": "object", "properties": {"command": {"type": "string"}},
+                                       "required": ["command"]}})
+    assert single is not None and worth_extracting(single) is False
+
+
+def test_several_arguments_are_extracted():
+    from system_one_planner.derive import worth_extracting
+
+    pair = plan_tool({"name": "write_file", "description": "Write a file.",
+                      "parameters": {"type": "object",
+                                     "properties": {"path": {"type": "string"},
+                                                    "content": {"type": "string"}},
+                                     "required": ["path", "content"]}})
+    assert pair is not None and worth_extracting(pair) is True
+
+
+def test_one_required_value_that_is_not_a_string_is_extracted():
+    from system_one_planner.derive import worth_extracting
+
+    counted = plan_tool({"name": "list_issues", "description": "List issues.",
+                         "parameters": {"type": "object",
+                                        "properties": {"repo": {"type": "string"},
+                                                       "limit": {"type": "integer"}},
+                                        "required": ["repo", "limit"]}})
+    assert counted is not None and worth_extracting(counted) is True

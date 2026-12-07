@@ -4,24 +4,25 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 30.6,
+  "seconds": 32.9,
+  "turn_seconds": 26.59,
   "exit_code": 0,
-  "input_tokens": 138521,
-  "output_tokens": 1564,
-  "cache_read_tokens": 110166,
-  "api_calls": 6,
-  "session_id": "local-0af819532ac1f45789622abf91e6ae5a1bda0d557ddd8276287076336b6f8329",
+  "input_tokens": 109691,
+  "output_tokens": 1225,
+  "cache_read_tokens": 105936,
+  "api_calls": 5,
+  "session_id": "local-7aac9ec79235c19ce2a935ad78387ad466caea809049ab009628c3a2d22ec140",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 411,
+    "answer_chars": 450,
     "artifact": true,
     "links": 2
   },
   "stdout_tail": [
+    "    - [Taiwan's central bank set to raise rates twice by end Q1 2027: Fubon Financial](https://focustaiwan.tw/business/202612020014)",
     "",
-    "- [Hon Hai posts record November sales on strong cloud demand](https://focustaiwan.tw/business/202612050011) \u2014 Focus Taiwan, Dec 5, 2026",
-    "- [Central bank intervention sends Taiwan's forex reserves down for 3rd straight month](https://focustaiwan.tw/business/202612050007) \u2014 Focus Taiwan, Dec 5, 2026"
+    "Both confirmed by their article metadata as published this week: Dec 7, 2026 and Dec 2, 2026."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"

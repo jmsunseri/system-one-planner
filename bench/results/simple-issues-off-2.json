@@ -4,22 +4,21 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 16.6,
+  "seconds": 15.2,
+  "turn_seconds": 9.57,
   "exit_code": 0,
-  "input_tokens": 81392,
-  "output_tokens": 516,
-  "cache_read_tokens": 62636,
-  "api_calls": 4,
-  "session_id": "local-4c26d2614fe3a505db036dac4a198deebe5e5cab8a03019f77ad0d8ac9787d65",
+  "input_tokens": 60719,
+  "output_tokens": 475,
+  "cache_read_tokens": 59948,
+  "api_calls": 3,
+  "session_id": "local-0344a707946094deed0da94a9dc1f30144d98d13a2eae5611503ca306b971a18",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 264
+    "answer_chars": 192
   },
   "stdout_tail": [
-    "No open issues. The repo is public and issues are enabled, but `open_issues_count` is 0 and the `/issues?state=open` call returns an empty array.",
-    "",
-    "Note: GitHub's `open_issues_count` also counts open pull requests, so 0 means neither open issues nor open PRs exist."
+    "There are none. `jmsunseri/system-one-planner` is public, and the GitHub API returns an empty issue list with `open_issues_count: 0` (that count includes PRs, so there are no open PRs either)."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-2"

@@ -246,6 +246,17 @@ Read these before writing code; each one changes a design choice.
     Clef still reads the fuller state, because deciding whether work remains needs the shape of the
     turn, not just its last line.
 
+21. **One ordinary string never reaches the extractor.** A tool whose only required input is a plain
+    string goes straight to the model with the tool chosen; `worth_extracting()` decides before the
+    vendor call. A single-argument plan used to spend a clairic call (1.2 s typical, 16 s when the
+    shared GPU is busy) to produce a value the model then wrote itself. Several arguments, or a
+    required value that is not a string, still extract.
+
+22. **Benchmarks time the turn, not the process.** `hermes -z` spends 6–8 s importing and opening a
+    session before any work happens; measuring the subprocess charges that to whichever arm ran.
+    `bench/run.py` records both `seconds` and `turn_seconds` (first message to last, from
+    `state.db`), and the published table uses the turn.
+
 
 ---
 

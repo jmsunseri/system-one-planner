@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,38 @@ def ledger_rows(profile: str) -> list[str]:
 
     with sqlite3.connect(db) as conn:
         return [f"{tag}:{usd:.8f}" for tag, usd in conn.execute("SELECT tag, usd FROM spend ORDER BY id")]
+
+
+def turn_span(profile: str, session_id: str | None) -> float | None:
+    """How long the agent worked, without the cost of starting a Python process.
+
+    Wall clock around the subprocess includes Hermes' own start-up — six to eight seconds of imports,
+    plugin discovery and session plumbing that both arms pay identically, and which has nothing to do
+    with the question being measured. The session row brackets the turn itself: from when it started
+    to the last message it wrote. Report the wall clock, but summarise on this.
+    """
+    if not session_id:
+        return None
+    for base in (Path.home() / ".hermes" / "profiles" / profile, Path.home() / ".hermes"):
+        db = base / "state.db"
+        if not db.exists():
+            continue
+        try:
+            with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+                bounds = conn.execute(
+                    "SELECT MIN(timestamp), MAX(timestamp) FROM messages WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()
+                if bounds and bounds[0] and bounds[1]:
+                    return round(float(bounds[1]) - float(bounds[0]), 2)
+                row = conn.execute(
+                    "SELECT started_at, ended_at FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()
+                if row and row[0] and row[1]:
+                    return round(float(row[1]) - float(row[0]), 2)
+        except sqlite3.Error:
+            continue
+    return None
 
 
 def setup(task_id: str, workdir: Path) -> None:
@@ -108,6 +141,7 @@ def main() -> int:
         "repeat": args.repeat,
         "profile": profile,
         "seconds": seconds,
+        "turn_seconds": turn_span(profile, usage.get("session_id")),
         "exit_code": run.returncode,
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),

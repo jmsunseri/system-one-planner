@@ -4,22 +4,23 @@
   "arm": "on",
   "repeat": 1,
   "profile": "bench-on",
-  "seconds": 32.2,
+  "seconds": 18.0,
+  "turn_seconds": 11.96,
   "exit_code": 0,
-  "input_tokens": 126616,
-  "output_tokens": 1440,
-  "cache_read_tokens": 124172,
-  "api_calls": 7,
-  "session_id": "local-9255774e3e815fdc28f4cb95f6064723cbb2bcdbb8ae63cc3b36607c780fee65",
-  "planner_calls": 7,
-  "planner_usd": 0.00119259,
+  "input_tokens": 53296,
+  "output_tokens": 702,
+  "cache_read_tokens": 46998,
+  "api_calls": 3,
+  "session_id": "local-a47620f7f9c4314fa5d7183296d1dc10bdf9ca7d7d03d842ee29af4630129c3b",
+  "planner_calls": 3,
+  "planner_usd": 0.0002594,
   "outcome": {
-    "answer_chars": 1185
+    "answer_chars": 601
   },
   "stdout_tail": [
-    "- Third-party mirror https://hermesagents.net/evolution/ claims v0.21.5 (Sept 24, 2026) is current \u2014 that's inconsistent with the GitHub changelog and looks stale; don't trust it.",
+    "- Releases index: https://github.com/NousResearch/hermes-agent/releases",
     "",
-    "Best factual statement I can support: the current stable release is the patch tag immediately following v0.23.5, published on the GitHub releases page above. Open that URL to read the exact tag off the top entry \u2014 one fetch there settles it."
+    "Notes on what the release says: it rolls up ~586 PRs merged since v0.23.5 into a stable release for the GitHub release (CLI/installers), Microsoft Store app, Docker and Hermes Cloud; full curated notes are deferred to v0.24.0. The only newer tags I saw are canary builds (e.g. v0.23.6+canary.20261204T064749Z), not stable."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-on-1"

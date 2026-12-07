@@ -4,20 +4,21 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 13.6,
+  "seconds": 12.3,
+  "turn_seconds": 5.98,
   "exit_code": 0,
-  "input_tokens": 39951,
-  "output_tokens": 82,
-  "cache_read_tokens": 22144,
+  "input_tokens": 39953,
+  "output_tokens": 93,
+  "cache_read_tokens": 39636,
   "api_calls": 2,
-  "session_id": "local-d2cc7cd681c7990d95c5a3b0b2aeff49a588f39faa3ad5debd57a219dfe886a2",
+  "session_id": "local-c08d02886137875485e607365b0e650fdf6285a56940d7caf0d0cc59d477cc1e",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 50
+    "answer_chars": 90
   },
   "stdout_tail": [
-    "2026-12-07 16:10:12 CST (UTC+08:00) \u2014 Taipei time."
+    "It's 2026-12-07 16:51:03 CST (+0800) \u2014 CST here being China Standard Time, UTC+8 (Taipei)."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-time-off-1"

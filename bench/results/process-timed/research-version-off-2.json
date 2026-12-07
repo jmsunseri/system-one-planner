@@ -1,0 +1,26 @@
+{
+  "task": "research-version",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 16.9,
+  "exit_code": 0,
+  "input_tokens": 109033,
+  "output_tokens": 993,
+  "cache_read_tokens": 98460,
+  "api_calls": 4,
+  "session_id": "local-5b65e8a06781560e5df8d7ec252c3b704b75f21402dc2780eed54428974c3bbd",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 548
+  },
+  "stdout_tail": [
+    "  URL:        https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
+    "",
+    "Verified against the GitHub releases API (api.github.com/repos/NousResearch/hermes-agent/releases): v0.23.6 is the newest entry with prerelease=false. Newer tags exist (canary.20261204T064749Z-v0.23.6 and later canaries), but those are marked pre-release/nightly, so v0.23.5 is the previous stable and v0.23.6 is the current one."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-off-2"
+}

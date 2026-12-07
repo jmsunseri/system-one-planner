@@ -4,22 +4,23 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 16.9,
+  "seconds": 25.8,
+  "turn_seconds": 19.9,
   "exit_code": 0,
-  "input_tokens": 109033,
-  "output_tokens": 993,
-  "cache_read_tokens": 98460,
-  "api_calls": 4,
-  "session_id": "local-5b65e8a06781560e5df8d7ec252c3b704b75f21402dc2780eed54428974c3bbd",
+  "input_tokens": 112758,
+  "output_tokens": 1046,
+  "cache_read_tokens": 108372,
+  "api_calls": 5,
+  "session_id": "local-cdfcdbfbf861b8807255b257d936182b4d248899b4f3ae760c8a35c1898356cb",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 548
+    "answer_chars": 481
   },
   "stdout_tail": [
-    "  URL:        https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
+    "Source URL: https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
     "",
-    "Verified against the GitHub releases API (api.github.com/repos/NousResearch/hermes-agent/releases): v0.23.6 is the newest entry with prerelease=false. Newer tags exist (canary.20261204T064749Z-v0.23.6 and later canaries), but those are marked pre-release/nightly, so v0.23.5 is the previous stable and v0.23.6 is the current one."
+    "Verified two ways against the GitHub API: `/releases/latest` resolves to v0.23.6, and the releases list shows v0.23.6 as the newest entry with `prerelease=false`. The only newer tags are canary pre-releases (latest: `canary.20261204T064749Z-v0.23.6`, 2026-12-04), so if you want the stable channel, v0.23.6 is it."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-version-off-2"

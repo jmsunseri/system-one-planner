@@ -4,20 +4,23 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 25.2,
+  "seconds": 27.2,
+  "turn_seconds": 21.21,
   "exit_code": 0,
-  "input_tokens": 81517,
-  "output_tokens": 750,
-  "cache_read_tokens": 62828,
+  "input_tokens": 82298,
+  "output_tokens": 1070,
+  "cache_read_tokens": 80832,
   "api_calls": 4,
-  "session_id": "local-5d60ff357a24b815d0b6d5eeeeacb22d6e926b9c5d6bf88d0a5844272448a770",
+  "session_id": "local-d32c39d506382c34df4d7f8c220b5d70d0f13ddca524be6bb7772d8a63c4a94f",
   "planner_calls": 4,
-  "planner_usd": 0.00022843,
+  "planner_usd": 0.00023805,
   "outcome": {
-    "answer_chars": 247
+    "answer_chars": 391
   },
   "stdout_tail": [
-    "None. jmsunseri/system-one-planner has zero open issues (search API total_count: 0, repo open_issues_count: 0; issues are enabled, repo is public and not archived). It also has no open PRs, since the repo issues/Pull Requests list came back empty."
+    "No open issues. jmsunseri/system-one-planner is public, issues are enabled, and both the issues list and the search API return zero \u2014 in fact there are zero issues in any state (none open, none closed).",
+    "",
+    "Note: `gh` CLI isn't authenticated here, so this came from unauthenticated REST API calls (`/repos/.../issues`, `/search/issues`, and the repo metadata confirming `open_issues_count: 0`)."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-2"

@@ -4,24 +4,25 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 34.5,
+  "seconds": 25.6,
+  "turn_seconds": 19.33,
   "exit_code": 0,
-  "input_tokens": 142861,
-  "output_tokens": 1352,
-  "cache_read_tokens": 136816,
+  "input_tokens": 130580,
+  "output_tokens": 1205,
+  "cache_read_tokens": 127058,
   "api_calls": 6,
-  "session_id": "local-85d5bb59b00a4336c42b2d8142bb14223a2256d1beb590d427b58712e5a0172a",
+  "session_id": "local-7e15e0a629966aada491f4184ea196b2233ef91c76026ce087ff7b538150d4c7",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 378,
+    "answer_chars": 257,
     "artifact": true,
     "links": 2
   },
   "stdout_tail": [
-    "- Central bank intervention sends Taiwan's forex reserves down for 3rd straight month",
+    "Done. Two articles, both dated Dec 7, 2026 and confirmed live (HTTP 200, titles matched), saved to /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1/urls.md",
     "",
-    "File: /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1/urls.md"
+    "A Reuters piece also came up but returns 401, so I used verified sources instead."
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1"

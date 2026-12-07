@@ -13,9 +13,10 @@ from system_one_planner.state import extract_state, wire_state
 CONFIG = {"extraction_account_id": "acct", "extract_state_chars": 240}
 SECRETS = {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}
 TOOLS = [{"type": "function", "function": {
-    "name": "read_file", "description": "Read a file.",
-    "parameters": {"type": "object", "properties": {"path": {"type": "string"}},
-                   "required": ["path"]}}}]
+    "name": "write_file", "description": "Write a file.",
+    "parameters": {"type": "object",
+                   "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+                   "required": ["path", "content"]}}}]
 
 
 def cfg():
@@ -56,18 +57,20 @@ def test_the_planner_hands_the_extractor_the_compact_state():
     def extract(state, fields, settings, reference_date):
         seen["state"] = state
         return {"answers": {"path": {"type": "text", "value": "/tmp/a", "p_null": 1e-6,
-                                     "confidence": 0.99, "span": None}}}
+                                     "confidence": 0.99, "span": None},
+                             "content": {"type": "text", "value": "hi", "p_null": 1e-6,
+                                         "confidence": 0.99, "span": None}}}
 
     def decide(state, criteria, cfg):
         return {"answers": {"needs_tool": {"type": "noul", "noul": 0.97},
-                            "tool": {"type": "choice", "choice": "read_file", "confidence": 0.95}}}
+                            "tool": {"type": "choice", "choice": "write_file", "confidence": 0.95}}}
 
     request = {
         "model": "gpt-x",
         "messages": [
-            {"role": "user", "content": "read /tmp/a"},
+            {"role": "user", "content": "write hi to /tmp/a"},
             {"role": "assistant", "content": None, "tool_calls": [
-                {"id": "c1", "type": "function", "function": {"name": "read_file", "arguments": "{}"}}]},
+                {"id": "c1", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}]},
             {"role": "tool", "tool_call_id": "c1", "content": "z" * 5000},
         ],
         "tools": copy.deepcopy(TOOLS),
@@ -76,5 +79,31 @@ def test_the_planner_hands_the_extractor_the_compact_state():
                        decide_fn=decide, extract_fn=extract)
     planner.on_llm_execution(request, lambda req: "downstream",
                              **{"api_mode": PLANNER_API_MODE, "session_id": "s", "turn_id": "t"})
-    assert "read /tmp/a" in seen["state"]
+    assert "write hi to /tmp/a" in seen["state"]
     assert len(seen["state"]) <= CONFIG["extract_state_chars"] + len(" …[cut]")
+
+
+def test_a_single_plain_string_never_reaches_the_extractor():
+    """Clairic is a second of latency and dollars; a lone string does not need it."""
+    calls = []
+
+    def extract(state, fields, settings, reference_date):
+        calls.append(fields)
+        return {"answers": {name: {"type": "text", "value": "date", "p_null": 1e-6,
+                                   "confidence": 0.99, "span": None} for name in fields}}
+
+    def decide(state, criteria, cfg):
+        return {"answers": {"needs_tool": {"type": "noul", "noul": 0.98},
+                            "tool": {"type": "choice", "choice": "terminal", "confidence": 0.9}}}
+
+    request = {"model": "gpt-x", "messages": [{"role": "user", "content": "what time is it"}],
+               "tools": [{"type": "function", "function": {
+                   "name": "terminal", "description": "Run a shell command.",
+                   "parameters": {"type": "object", "properties": {"command": {"type": "string"}},
+                                  "required": ["command"]}}}]}
+    planner = Planner(load_settings=cfg, decisions=DecisionLog(), overrides={},
+                       decide_fn=decide, extract_fn=extract)
+    planner.on_llm_execution(request, lambda req: "downstream",
+                             **{"api_mode": PLANNER_API_MODE, "session_id": "s2", "turn_id": "t2"})
+    assert calls == []
+    assert "extract" not in planner.decisions.render("s2")
