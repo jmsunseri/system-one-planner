@@ -271,3 +271,65 @@ def test_a_no_tool_verdict_never_gates_the_turn():
     result, nxt = run(planner(clef_none(), gate=gate), request("thanks, that is all"), **CTX)
     assert result == "llm-response"
     assert gate.claimed("s1", "t1") is False
+
+
+def request_after_tool(result="Sun Dec  7 20:15:02 CST 2026", tool="terminal", text="what time is it?"):
+    """A turn that has already run a tool: the state the echo path sees."""
+    req = request(text=text)
+    req["messages"] += [
+        {"role": "assistant", "content": "",
+         "tool_calls": [{"id": "call_1", "type": "function",
+                         "function": {"name": tool, "arguments": "{\"command\": \"date\"}"}}]},
+        {"role": "tool", "tool_call_id": "call_1", "name": tool, "content": result},
+    ]
+    return req
+
+
+def echoing_planner(**kwargs):
+    cfg = from_mapping({"extraction_account_id": "acct", "echo_answer": True},
+                       lambda name: {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}.get(name, ""))
+    return planner(clef_none(), cfg=cfg, **kwargs)
+
+
+def test_a_tool_result_that_answers_the_question_ends_the_turn_without_the_llm():
+    subject = echoing_planner()
+    subject._driving[("s1", "t1")] = True   # the planner synthesised the call that just ran
+    result, nxt = run(subject, request_after_tool(), **CTX)
+    assert nxt.calls == []
+    assert result.choices[0].message.content == "Sun Dec  7 20:15:02 CST 2026"
+    assert result.choices[0].finish_reason == "stop"
+
+
+def test_echo_is_off_unless_the_setting_is_on():
+    subject = planner(clef_none())
+    subject._driving[("s1", "t1")] = True
+    result, nxt = run(subject, request_after_tool(), **CTX)
+    assert result == "llm-response" and len(nxt.calls) == 1
+
+
+def test_a_document_is_never_pasted_at_the_user():
+    long_output = "\n".join(f"row {n}" for n in range(30))
+    subject = echoing_planner()
+    subject._driving[("s1", "t1")] = True
+    result, nxt = run(subject, request_after_tool(result=long_output), **CTX)
+    assert result == "llm-response" and len(nxt.calls) == 1
+
+
+def test_a_tool_that_is_not_whitelisted_is_never_echoed():
+    subject = echoing_planner()
+    subject._driving[("s1", "t1")] = True
+    result, nxt = run(subject, request_after_tool(tool="web_search"), **CTX)
+    assert result == "llm-response" and len(nxt.calls) == 1
+
+
+def test_an_override_supplies_the_whole_call_and_skips_the_extractor():
+    called = []
+    overrides = {"time": {"args": {"zone": "utc"}}}
+
+    def extract(state, fields, cfg, reference_date):
+        called.append(fields)
+        return {"answers": {}}
+
+    result, nxt = run(planner(clef("time"), extract_fn=extract, overrides=overrides), request(), **CTX)
+    assert called == [] and nxt.calls == []
+    assert json.loads(result.choices[0].message.tool_calls[0].function.arguments) == {"zone": "utc"}

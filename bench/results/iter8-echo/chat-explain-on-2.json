@@ -1,0 +1,30 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 14.9,
+  "turn_seconds": 4.33,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 129,
+  "output_tokens": 191,
+  "cache_read_tokens": 19828,
+  "api_calls": 1,
+  "session_id": "local-acc867c8f3919a7f695df2c2bcf15abfcdccf0d98a0123567b0d2cee429ff27c",
+  "planner_calls": 2,
+  "planner_usd": 0.00011874,
+  "outcome": {
+    "answer_chars": 889
+  },
+  "stdout_tail": [
+    "Session:        local-acc867c8f3919a7f695df2c2bcf15abfcdccf0d98a0123567b0d2cee429ff27c",
+    "Duration:       7s",
+    "Messages:       2 (1 user, 0 tool calls)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-2"
+}

@@ -108,6 +108,23 @@ config_schema:
     type: int
     default: 2000
     label: Characters kept per tool result
+  echo_answer:
+    type: bool
+    default: false
+    label: Answer from a tool result without the model
+    description: >-
+      When a turn has already run a whitelisted tool (terminal, read_file, process_manage) and the
+      decision model says no further tool is needed, reply with that result verbatim instead of
+      paying a model round trip to restate it. Off by default: this is the one path where the plugin
+      writes user-facing text, and the shape gates only guarantee it is quoting, not that the quote
+      answers the question.
+  echo_max_chars:
+    type: int
+    default: 400
+    label: Longest result that may be echoed
+    description: >-
+      A result longer than this is a document, not an answer; the model is asked to summarise it
+      instead of the plugin pasting it.
   extract_state_chars:
     type: int
     default: 2000

@@ -4,29 +4,29 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 41.6,
-  "turn_seconds": 30.73,
-  "model_turns": 5,
-  "tool_runs": 7,
+  "seconds": 39.3,
+  "turn_seconds": 28.73,
+  "model_turns": 7,
+  "tool_runs": 10,
   "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 3036,
-  "output_tokens": 1908,
-  "cache_read_tokens": 103672,
-  "api_calls": 5,
-  "session_id": "local-9d069e926808345dffd1e65204d77ac03cb297bf25534624e2bcf1feb885b70d",
+  "input_tokens": 21218,
+  "output_tokens": 2425,
+  "cache_read_tokens": 128816,
+  "api_calls": 7,
+  "session_id": "local-3f6227c51778007c0e3d75117ce30485f4274694fa98132332adcad16f7d0ea7",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 5777,
+    "answer_chars": 6288,
     "artifact": true,
     "tests_pass": true,
-    "tests_tail": "6 passed in 0.06s"
+    "tests_tail": "6 passed in 0.17s"
   },
   "stdout_tail": [
-    "Session:        local-9d069e926808345dffd1e65204d77ac03cb297bf25534624e2bcf1feb885b70d",
-    "Duration:       34s",
-    "Messages:       13 (1 user, 11 tool calls)"
+    "Session:        local-3f6227c51778007c0e3d75117ce30485f4274694fa98132332adcad16f7d0ea7",
+    "Duration:       32s",
+    "Messages:       18 (1 user, 16 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2"

@@ -23,6 +23,7 @@ from typing import Any, Iterable, Mapping
 EXTRACT = "EXTRACT"  # clairic fills every required argument
 PROBE = "PROBE"  # clairic tries; an ungrounded answer hands the tool to the LLM
 OPAQUE = "OPAQUE"  # not extractable; the LLM writes the arguments
+FIXED = "FIXED"  # the call comes from settings: no extraction, no model
 
 MAX_CRITERION_CHARS = 180
 _DATE_FORMATS = {"date": "date", "date-time": "datetime"}
@@ -39,6 +40,7 @@ class ToolPlan:
     extractable: tuple[str, ...] = ()
     generative: tuple[str, ...] = ()
     opaque: tuple[str, ...] = ()
+    fixed_args: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def needs_clairic(self) -> bool:
@@ -142,6 +144,19 @@ def plan_tool(tool: Mapping[str, Any], override: Mapping[str, Any] | None = None
     name = str(function.get("name") or "")
     properties, required = _properties(tool)
     override = dict(override or {})
+    fixed = override.get("args")
+    if isinstance(fixed, Mapping) and fixed:
+        # A tool with a known call ("what time is it" is always `date`): the command lives in settings,
+        # so the planner can answer with a call it never has to extract or ask the model to write.
+        missing = sorted(str(arg) for arg in required if str(arg) not in fixed)
+        if not missing:
+            return ToolPlan(
+                name=name,
+                kind=FIXED,
+                question=first_sentence(_function(tool).get("description") or ""),
+                required=tuple(sorted(str(arg) for arg in required)),
+                fixed_args={str(key): value for key, value in fixed.items()},
+            )
     forced_generative = {str(arg) for arg in (override.get("generative") or [])}
     forced_fields = override.get("fields") or {}
 

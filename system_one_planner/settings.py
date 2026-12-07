@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
+from . import echo
+
 CONFIG_KEYS = (
     "decision_base_url",
     "decision_model",
@@ -31,6 +33,8 @@ CONFIG_KEYS = (
     "state_max_results",
     "state_max_tool_chars",
     "extract_state_chars",
+    "echo_answer",
+    "echo_max_chars",
     "p_null_threshold",
     "min_confidence",
     "clarify_with",
@@ -82,6 +86,8 @@ class Settings:
     state_max_results: int
     state_max_tool_chars: int
     extract_state_chars: int
+    echo_answer: bool
+    echo_max_chars: int
     p_null_threshold: float
     min_confidence: float
     clarify_with: str
@@ -107,6 +113,21 @@ def _num(cfg: Mapping[str, Any], key: str, default: float) -> float:
 
 def _int(cfg: Mapping[str, Any], key: str, default: int) -> int:
     return int(_num(cfg, key, float(default)))
+
+
+def _bool(cfg: Mapping[str, Any], key: str, default: bool) -> bool:
+    value = cfg.get(key)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in {"true", "yes", "on", "1"}:
+            return True
+        if text in {"false", "no", "off", "0"}:
+            return False
+    if isinstance(value, (int, float)):
+        return bool(value)
+    return default
 
 
 def _table(cfg: Mapping[str, Any], key: str) -> dict[str, Any]:
@@ -170,6 +191,8 @@ def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settin
         state_max_results=_int(cfg, "state_max_results", 6),
         state_max_tool_chars=_int(cfg, "state_max_tool_chars", 2000),
         extract_state_chars=_int(cfg, "extract_state_chars", 2000),
+        echo_answer=_bool(cfg, "echo_answer", False),
+        echo_max_chars=_int(cfg, "echo_max_chars", echo.ECHO_MAX_CHARS),
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
         clarify_with=clarify_mode,

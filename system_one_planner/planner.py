@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Callable, Iterable, Mapping
 
-from . import clarify
+from . import clarify, echo
 from . import decide as decide_mod
 from . import modes as modes_mod
 from . import settings as settings_mod
@@ -78,6 +78,10 @@ def _default_extract(state, fields, settings, reference_date) -> Mapping[str, An
     )
 
 
+def key_of(turn: "_Turn") -> tuple[str, str]:
+    return (turn.session, turn.turn_id)
+
+
 @dataclass(frozen=True)
 class _Turn:
     session: str
@@ -112,6 +116,7 @@ class Planner:
         extract_fn: ExtractFn | None = None,
         today: Callable[[], str] | None = None,
     ) -> None:
+        self._driving: dict[tuple[str, str], bool] = {}
         self.load_settings = load_settings
         self.decisions = decisions
         self.ledger = ledger
@@ -158,6 +163,12 @@ class Planner:
             text=wire_state(state),
             state=state,
         )
+        key = (turn.session, turn.turn_id)
+        if self._driving.get(key) is False:
+            # The model chose the last tool itself, so it is working, not asking for routing. Asking
+            # clef here buys nothing and costs a decision call on every step of a long tool chain.
+            return self._render(next_call, request, turn, note="model is driving")
+
         if turn.iteration >= settings.max_iterations:
             return self._render(next_call, request, turn, note=f"iteration cap {settings.max_iterations}")
 
@@ -176,8 +187,13 @@ class Planner:
                 return self._render(next_call, request, turn, decision=decision, cost=cost,
                                     note="no valid tool chosen")
             # "No tool" is an opinion, not a prohibition. It was once enforced by refusing the model's
-            # tool calls; the measured cost was a poisoned turn every time the opinion was wrong, and
-            # the saving was zero — the model still has to answer. So it renders, ungated.
+            # tool calls; the measured cost was a poisoned turn every time the opinion was wrong. So it
+            # renders, ungated — unless a whitelisted tool already produced the answer, in which case
+            # the turn ends here with no model call at all.
+            answer = self._echo(turn, settings) if settings.echo_answer else None
+            if answer is not None:
+                self._record(turn, decision, None, "echo", cost=cost, note="tool result is the answer")
+                return assistant_response(model=turn.model, content=answer)
             return self._render(next_call, request, turn, decision=decision, cost=cost,
                                 note="no tool needed")
         if decision.confidence < MIN_TOOL_CONFIDENCE:
@@ -229,6 +245,7 @@ class Planner:
                              cost=total)
                 if self.gate is not None:
                     self.gate.authorise(turn.session, turn.turn_id, plan.name)
+                self._driving[key_of(turn)] = True
                 return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
             if not needs_llm(plan, missing):
                 if clarify.allowed(settings.clarify_with, clarify.find_tool(request.get("tools") or [])):
@@ -247,12 +264,25 @@ class Planner:
         if plan.kind == OPAQUE or plan.generative:
             return self._payload(next_call, request, turn, decision, plan, cost=cost, note="compose payload")
         if not plan.fields:
-            self._record(turn, decision, plan, "extract", cost=cost)
+            args = dict(plan.fixed_args) if plan.fixed_args else {}
+            self._record(turn, decision, plan, "extract", cost=cost, fields=args)
             if self.gate is not None:
                 self.gate.authorise(turn.session, turn.turn_id, plan.name)
-            return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, {})])
+            self._driving[key_of(turn)] = True
+            return assistant_response(model=turn.model, tool_calls=[tool_call(plan.name, args)])
         return self._render(next_call, request, turn, decision=decision, plan=plan, cost=cost,
                             note="extraction unconfigured")
+
+    def _echo(self, turn: _Turn, settings: settings_mod.Settings) -> str | None:
+        """Answer from the tool result — but only after a call the planner itself made.
+
+        When the model drove the tool, a short result is a progress report in the middle of work
+        ("all 5 tests passed" before the code is finished), not the answer. Requiring that the last
+        call was synthesised keeps the echo path to turns the planner already owns end to end.
+        """
+        if self._driving.get(key_of(turn)) is not True:
+            return None
+        return echo.echoable(turn.state, max_chars=settings.echo_max_chars)
 
     def _payload(self, next_call, request, turn: _Turn, decision, plan: ToolPlan, *, cost: float,
                  note: str) -> Any:
@@ -278,6 +308,9 @@ class Planner:
         with nothing authorised refuses every tool the model tries — which is how one low-confidence
         reading turned a coding task into six "the planner did not choose a tool" replies.
         """
+        self._driving[key_of(turn)] = False
+        if len(self._driving) > 64:
+            self._driving.pop(next(iter(self._driving)))
         if self.gate is not None and not keep_claim:
             self.gate.clear_turn(turn.session, turn.turn_id)
         self._record(turn, decision, plan, "render" if keep_claim else "fallback", cost=cost, note=note)
