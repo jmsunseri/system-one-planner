@@ -34,6 +34,45 @@ def test_extraction_configured_from_secret():
     assert cfg.extraction.usd_per_mtok == 0.10
 
 
+CREDS = {"cloudflareAccountId": "acct-from-file", "cloudflareToken": "token-from-file"}
+
+
+def test_credentials_file_supplies_both_halves():
+    cfg = from_mapping({}, secrets({"SYSTEM_ONE_API_KEY": "sk"}), CREDS)
+    assert cfg.extraction.account_id == "acct-from-file"
+    assert cfg.extraction.api_token == "token-from-file"
+    assert cfg.extraction.usable
+
+
+def test_setting_beats_the_credentials_file():
+    cfg = from_mapping({"extraction_account_id": "explicit", "extraction_api_token": "explicit-token"},
+                       secrets({}), CREDS)
+    assert cfg.extraction.account_id == "explicit"
+    assert cfg.extraction.api_token == "explicit-token"
+
+
+def test_environment_beats_the_credentials_file():
+    cfg = from_mapping(
+        {},
+        secrets({"CLOUDFLARE_API_TOKEN": "env-token", "CLOUDFLARE_ACCOUNT_ID": "env-acct"}),
+        CREDS,
+    )
+    assert cfg.extraction.account_id == "env-acct"
+    assert cfg.extraction.api_token == "env-token"
+
+
+def test_read_credentials_tolerates_missing_and_broken_files(tmp_path):
+    from system_one_planner.settings import read_credentials
+
+    assert read_credentials(tmp_path / "nope.json") == {}
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json")
+    assert read_credentials(broken) == {}
+    good = tmp_path / "good.json"
+    good.write_text('{"cloudflareAccountId": "a", "cloudflareToken": "t"}')
+    assert read_credentials(good) == {"cloudflareAccountId": "a", "cloudflareToken": "t"}
+
+
 def test_explicit_key_wins_over_the_secret():
     cfg = from_mapping({"decision_api_key": "explicit"}, secrets({"SYSTEM_ONE_API_KEY": "sk"}))
     assert cfg.decision.api_key == "explicit"

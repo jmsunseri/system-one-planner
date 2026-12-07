@@ -122,11 +122,11 @@ def test_unconfigured_refused_before_sending():
     "fields,passes",
     [
         ({}, 1),
-        ({"a": {"type": "text"}}, 1),
-        ({"a": {"type": "text"}, "b": {"type": "text"}}, 2),
-        ({"a": {"type": "text"}, "b": {"type": "number"}}, 1),
-        ({"a": {"type": "list", "items": "text"}, "b": {"type": "text"}}, 1),
+        ({"a": {"type": "text"}}, 5),
+        ({"a": {"type": "text"}, "b": {"type": "number"}}, 9),
+        ({"a": {"type": "text"}, "b": {"type": "number"}, "c": {"type": "boolean"}}, 13),
     ],
 )
-def test_passes_for_counts_text_fields(fields, passes):
+def test_passes_for_is_a_ceiling(fields, passes):
+    """Live measurement 2026-12-07: two fields cost nine passes, so the estimate is a ceiling."""
     assert cloudflare.passes_for(fields) == passes

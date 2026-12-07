@@ -33,6 +33,13 @@ config_schema:
     env: SYSTEM_ONE_API_KEY
     label: Decision key
     description: "Blank uses SYSTEM_ONE_API_KEY."
+  credentials_file:
+    type: str
+    default: "~/.config/system-one-planner/credentials.json"
+    label: Credentials file
+    description: >-
+      JSON with cloudflareAccountId and cloudflareToken (the tiny-agent eval.json shape). Used only
+      when the setting or environment does not supply them. Mode 0600 recommended.
   extraction_account_id:
     type: str
     default: ""

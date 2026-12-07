@@ -60,7 +60,8 @@ Read these before writing code; each one changes a design choice.
    no upper field limit; 65,273 input tokens; 4 images, 4 PDFs, 16 MiB body; types `text, number,
    boolean, enum, object, list, date, time, datetime, duration, compute, estimate, source_only`;
    `$0.10/M` input, no output charge; **each text field is its own pass and the state is billed once
-   per pass** (`usage.passes`). Answers carry `value`, `p_null`, `confidence`, plus `span`/`spans` on
+   per pass** (`usage.passes`). Measured live on 2026-12-07: two fields returned
+   `usage.passes: 9`, so the cap check estimates `4 × fields + 1` passes as a ceiling. Answers carry `value`, `p_null`, `confidence`, plus `span`/`spans` on
    text answers and `guess`/range fields on typed ones. Unknown keys per type are rejected.
 10. **Liquid (second extractor, deferred).** Same `{model, state, questions}` envelope as decisions at
     `https://api.liquid.ai/decisions/v1/systemone`; extraction is extra question types (`text`,
@@ -531,6 +532,7 @@ after each middleware call).
 | `decision_model` | `clef:27b` | Cloudflare clef 27B via Ollama Cloud |
 | `decision_usd_per_mtok` | `0.042` | decision price, mirrors the existing setting |
 | `decision_api_key` | secret | blank falls back to `SYSTEM_ONE_API_KEY` |
+| `credentials_file` | `~/.config/system-one-planner/credentials.json` | `cloudflareAccountId` + `cloudflareToken`, 0600; used only when the setting and environment are blank |
 | `extraction_account_id` | `""` | Workers AI account (clairic only) |
 | `extraction_api_token` | secret | sent only to `api.cloudflare.com` |
 | `extraction_model` | `clairic` | extraction class model |

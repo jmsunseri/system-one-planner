@@ -68,10 +68,15 @@ def retry_after_seconds(headers: Mapping[str, str] | None) -> float:
     return 2.0
 
 
+#: Measured on 2026-12-07 against the live endpoint: two fields came back with ``usage.passes: 9``.
+#: The docs' "one pass per text field" is a floor, not the number, so the cap check uses a ceiling:
+#: over-estimating refuses a call early, under-estimating spends past the cap.
+ESTIMATED_PASSES_PER_FIELD = 4
+
+
 def passes_for(fields: Mapping[str, Any]) -> int:
-    """Clairic answers each text field in its own pass and bills the state once per pass."""
-    text_fields = sum(1 for spec in fields.values() if isinstance(spec, dict) and spec.get("type") == "text")
-    return max(1, text_fields)
+    """A conservative pass count for the spend check; the ledger records the real one."""
+    return max(1, ESTIMATED_PASSES_PER_FIELD * len(fields) + 1)
 
 
 def extract(

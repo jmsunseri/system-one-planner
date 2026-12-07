@@ -30,6 +30,20 @@ hermes plugins enable system-one-planner
 Then set the decision endpoint (default `https://ollama.com`, model `clef:27b`, key from
 `SYSTEM_ONE_API_KEY`) and, for extraction, a Cloudflare account ID and a Workers AI token.
 
+## Credentials
+
+The extraction half reads, in order: the plugin setting, the environment (`CLOUDFLARE_ACCOUNT_ID`,
+`CLOUDFLARE_API_TOKEN`), then a credentials file — default
+`~/.config/system-one-planner/credentials.json`, mode 0600:
+
+```json
+{"cloudflareAccountId": "...", "cloudflareToken": "..."}
+```
+
+That is the same shape the tiny-agent app uses, so one file can serve both. A missing or malformed
+file is ignored, never an error. The decision key is never read from this file: it comes from the
+setting or `SYSTEM_ONE_API_KEY`.
+
 ## Costs
 
 Two prices, one ledger, one set of caps. Decision: $0.042/1M input tokens. Extraction: $0.10/1M input,

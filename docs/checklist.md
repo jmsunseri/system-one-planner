@@ -19,7 +19,8 @@ that Hermes executes.
 ## Phase 1 — Vendor client and ledger
 
 - [x] **W1.1** `vendor/systemone.py` posting to `{decision_base_url}/v1/systemone` with the `SYSTEM_ONE_API_KEY` fallback — verify: mocked transport asserts URL, body shape and bearer header; one 429 raises `Throttled`.
-- [x] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: `pytest tests/test_cloudflare.py` passes against a mocked transport, including `result` unwrapping.
+- [x] **W1.2** `vendor/cloudflare.py` Workers AI POST with bearer auth, 20 s timeout, no redirects — verify: mocked tests pass including `result` unwrapping, and a live call returned 200 in 1.73 s with `usage.passes: 9`.
+- [x] **W1.6** credentials file fallback (`cloudflareAccountId` / `cloudflareToken`, default `~/.config/system-one-planner/credentials.json`, 0600) — verify: setting > environment > file precedence is tested and `settings.load` reports both blocks usable from the real file.
 - [x] **W1.3** error mapping 3036 → `QuotaExhausted`, 3040/429/5xx → one retry → `Transient`, malformed-field 400 → `UnknownFieldKey` — verify: one test per mapped code.
 - [ ] **W1.4** token redaction on every error string — verify: a test passes a token-shaped string through and asserts it is replaced.
 - [x] **W1.5** sqlite ledger with total/daily/per-call caps and `passes_for()` — verify: `pytest tests/test_ledger.py` covers cap=0 blocked, exact-cap allowed, cap persistence; `passes_for` is table-tested.

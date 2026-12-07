@@ -6,14 +6,19 @@ model from different vendors, with their own price, so they get their own keys. 
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Mapping
+
+DEFAULT_CREDENTIALS_FILE = "~/.config/system-one-planner/credentials.json"
 
 CONFIG_KEYS = (
     "decision_base_url",
     "decision_model",
     "decision_usd_per_mtok",
     "decision_api_key",
+    "credentials_file",
     "extraction_account_id",
     "extraction_api_token",
     "extraction_model",
@@ -90,10 +95,41 @@ def _int(cfg: Mapping[str, Any], key: str, default: int) -> int:
     return int(_num(cfg, key, float(default)))
 
 
-def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settings:
-    """Pure parse: a mapping plus a secret resolver, so tests never touch Hermes' config facade."""
+def read_credentials(path: str | Path) -> dict[str, Any]:
+    """The tiny-agent credentials shape (``cloudflareAccountId`` / ``cloudflareToken``).
+
+    Missing, unreadable or malformed is ``{}`` — a credentials file must never break a turn.
+    """
+    try:
+        with open(Path(path).expanduser(), encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def from_mapping(
+    cfg: Mapping[str, Any],
+    secret: Callable[[str], str],
+    credentials: Mapping[str, Any] | None = None,
+) -> Settings:
+    """Pure parse: a mapping, a secret resolver and an optional credentials file.
+
+    Precedence for the extraction block is plugin setting > environment/secret scope > file, so an
+    operator who exports a token never has it silently overridden by a file left on disk.
+    """
+    creds = dict(credentials or {})
     decision_key = _text(cfg, "decision_api_key") or secret("SYSTEM_ONE_API_KEY")
-    extraction_token = _text(cfg, "extraction_api_token") or secret("CLOUDFLARE_API_TOKEN")
+    account_id = (
+        _text(cfg, "extraction_account_id")
+        or secret("CLOUDFLARE_ACCOUNT_ID")
+        or str(creds.get("cloudflareAccountId") or "").strip()
+    )
+    extraction_token = (
+        _text(cfg, "extraction_api_token")
+        or secret("CLOUDFLARE_API_TOKEN")
+        or str(creds.get("cloudflareToken") or "").strip()
+    )
     return Settings(
         decision=DecisionConfig(
             base_url=_text(cfg, "decision_base_url", "https://ollama.com"),
@@ -102,7 +138,7 @@ def from_mapping(cfg: Mapping[str, Any], secret: Callable[[str], str]) -> Settin
             api_key=decision_key,
         ),
         extraction=ExtractionConfig(
-            account_id=_text(cfg, "extraction_account_id"),
+            account_id=account_id,
             model=_text(cfg, "extraction_model", "clairic"),
             usd_per_mtok=_num(cfg, "extraction_usd_per_mtok", 0.10),
             api_token=extraction_token,
@@ -132,4 +168,9 @@ def _secret_from_env(name: str) -> str:
 
 
 def load(ctx: Any) -> Settings:
-    return from_mapping({key: ctx.get_config(key, None) for key in CONFIG_KEYS}, _secret_from_env)
+    path = ctx.get_config("credentials_file", DEFAULT_CREDENTIALS_FILE) or DEFAULT_CREDENTIALS_FILE
+    return from_mapping(
+        {key: ctx.get_config(key, None) for key in CONFIG_KEYS},
+        _secret_from_env,
+        read_credentials(path),
+    )
