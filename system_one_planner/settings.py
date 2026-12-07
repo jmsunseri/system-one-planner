@@ -25,6 +25,11 @@ CONFIG_KEYS = (
     "extraction_api_token",
     "extraction_model",
     "extraction_usd_per_mtok",
+    "extraction_vendor",
+    "liquid_base_url",
+    "liquid_model",
+    "liquid_api_key",
+    "liquid_usd_per_mtok",
     "total_cap_usd",
     "daily_cap_usd",
     "per_call_cap_usd",
@@ -55,10 +60,20 @@ class ExtractionConfig:
     model: str
     usd_per_mtok: float
     api_token: str
+    vendor: str = "clairic"
+    base_url: str = "https://api.liquid.ai"
+    api_key: str = ""
 
     @property
     def usable(self) -> bool:
+        if self.vendor == "liquid":
+            return bool(self.base_url and self.model and self.api_key)
         return bool(self.account_id and self.model and self.api_token)
+
+    @property
+    def passes(self) -> int:
+        """One state pass for Liquid; clairic's measured ceiling comes from its own module."""
+        return 1 if self.vendor == "liquid" else 0
 
 
 @dataclass(frozen=True)
@@ -133,6 +148,35 @@ def from_mapping(
         or secret("CLOUDFLARE_API_TOKEN")
         or str(creds.get("cloudflareToken") or "").strip()
     )
+    liquid_key = _text(cfg, "liquid_api_key") or secret("LIQUID_API_KEY")
+    clarify_mode = _text(cfg, "clarify_with", "auto").lower()
+    clarify_mode = {"template": "tool", "renderer": "prose"}.get(clarify_mode, clarify_mode)
+    if clarify_mode not in ("auto", "tool", "prose"):
+        clarify_mode = "auto"
+    vendor = (_text(cfg, "extraction_vendor", "clairic") or "clairic").lower()
+    if vendor not in ("clairic", "liquid"):
+        vendor = "clairic"  # a typo must degrade to the working vendor, not disable extraction
+    extraction = (
+        ExtractionConfig(
+            account_id=account_id,
+            model=_text(cfg, "liquid_model"),
+            usd_per_mtok=_num(cfg, "liquid_usd_per_mtok", 0.0),
+            api_token=extraction_token,
+            vendor="liquid",
+            base_url=_text(cfg, "liquid_base_url", "https://api.liquid.ai"),
+            api_key=liquid_key,
+        )
+        if vendor == "liquid"
+        else ExtractionConfig(
+            account_id=account_id,
+            model=_text(cfg, "extraction_model", "clairic"),
+            usd_per_mtok=_num(cfg, "extraction_usd_per_mtok", 0.10),
+            api_token=extraction_token,
+            vendor="clairic",
+            base_url=_text(cfg, "liquid_base_url", "https://api.liquid.ai"),
+            api_key=liquid_key,
+        )
+    )
     return Settings(
         decision=DecisionConfig(
             base_url=_text(cfg, "decision_base_url", "https://ollama.com"),
@@ -140,12 +184,7 @@ def from_mapping(
             usd_per_mtok=_num(cfg, "decision_usd_per_mtok", 0.042),
             api_key=decision_key,
         ),
-        extraction=ExtractionConfig(
-            account_id=account_id,
-            model=_text(cfg, "extraction_model", "clairic"),
-            usd_per_mtok=_num(cfg, "extraction_usd_per_mtok", 0.10),
-            api_token=extraction_token,
-        ),
+        extraction=extraction,
         total_cap_usd=_num(cfg, "total_cap_usd", 5.0),
         daily_cap_usd=_num(cfg, "daily_cap_usd", 0.5),
         per_call_cap_usd=_num(cfg, "per_call_cap_usd", 0.05),
@@ -154,7 +193,7 @@ def from_mapping(
         state_max_tool_chars=_int(cfg, "state_max_tool_chars", 2000),
         p_null_threshold=_num(cfg, "p_null_threshold", 0.15),
         min_confidence=_num(cfg, "min_confidence", 0.50),
-        clarify_with=_text(cfg, "clarify_with", "auto"),
+        clarify_with=clarify_mode,
         overrides_file=_text(cfg, "overrides_file", DEFAULT_OVERRIDES_FILE),
     )
 

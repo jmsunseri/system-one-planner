@@ -53,10 +53,39 @@ config_schema:
     type: str
     default: clairic
     label: Extraction model
+    description: "clairic: the model id after @cf/cloudflare/. liquid: the model id Liquid publishes."
   extraction_usd_per_mtok:
     type: float
     default: 0.10
     label: Extraction price (USD per 1M input tokens)
+  extraction_vendor:
+    type: str
+    default: clairic
+    choices: [clairic, liquid]
+    label: Extraction vendor
+    description: >-
+      clairic uses Cloudflare Workers AI; liquid uses Liquid's System One extractor. An unknown value
+      falls back to clairic rather than disabling extraction.
+  liquid_base_url:
+    type: str
+    default: "https://api.liquid.ai"
+    label: Liquid endpoint
+    description: "Liquid takes the System One contract at /decisions/v1/systemone."
+  liquid_model:
+    type: str
+    default: ""
+    label: Liquid model
+    description: "No default on purpose: Liquid stays unusable until you name the model you have."
+  liquid_api_key:
+    type: secret
+    env: LIQUID_API_KEY
+    label: Liquid key
+    description: "Blank uses LIQUID_API_KEY."
+  liquid_usd_per_mtok:
+    type: float
+    default: 0.0
+    label: Liquid price (USD per 1M input tokens)
+    description: "Zero by default: the price is unverified, so the ledger under-reports rather than invents."
   total_cap_usd:
     type: float
     default: 5.0
@@ -93,5 +122,8 @@ config_schema:
   clarify_with:
     type: str
     default: auto
-    choices: [auto, template, renderer]
+    choices: [auto, tool, prose]
     label: Clarify with
+    description: >-
+      auto asks through the clarify tool when it is offered, tool insists, prose never does.
+      template and renderer are accepted as older aliases for tool and prose.

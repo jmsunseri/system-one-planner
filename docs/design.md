@@ -101,6 +101,12 @@ Read these before writing code; each one changes a design choice.
     calls `next_call`, and no path mutates `messages`. The tool narrowing is the single measured cost,
     taken because forcing a tool the provider's own list no longer contains is a 400 on some
     providers.
+16. **A second extractor is an adapter, not a branch.** The planner depends on the clairic *answer
+    shape*, so `vendor/liquid.py` rewrites Liquid's typed questions in and its answers out; nothing
+    above it changes. Liquid's smaller type set is handled by refusing the call rather than
+    mistyping it: a required `list`/`object` is reported by `liquid.unsupported()` and the tool opens
+    the creative window. The Liquid envelope and price are unverified, so the price default is `0.0`
+    — under-reporting is recoverable, an invented price is not.
 
 
 ---
@@ -561,6 +567,11 @@ after each middleware call).
 | `extraction_api_token` | secret | sent only to `api.cloudflare.com` |
 | `extraction_model` | `clairic` | extraction class model |
 | `extraction_usd_per_mtok` | `0.10` | extraction price, billed per pass |
+| `extraction_vendor` | `clairic` | `clairic` or `liquid`; unknown falls back to clairic |
+| `liquid_base_url` | `https://api.liquid.ai` | Liquid's System One endpoint |
+| `liquid_model` | `""` | no default: the vendor stays unusable until named |
+| `liquid_api_key` | secret | `LIQUID_API_KEY` |
+| `liquid_usd_per_mtok` | `0.0` | unverified price, so the ledger under-reports |
 | `total_cap_usd` / `daily_cap_usd` / `per_call_cap_usd` | 5.0 / 0.5 / 0.05 | one ledger for both blocks |
 | `max_iterations` | 6 | planner iterations per turn before forcing render |
 | `state_max_results` / `state_max_tool_chars` | 6 / 2000 | state budget |

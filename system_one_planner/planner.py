@@ -26,7 +26,7 @@ from .gate import Gate
 from .ledger import Caps, Ledger
 from .respond import assistant_response, tool_call
 from .state import build_state, wire_state
-from .vendor import cloudflare, systemone
+from .vendor import cloudflare, liquid, systemone
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +57,20 @@ def _default_decide(state, criteria, settings) -> Mapping[str, Any]:
 
 
 def _default_extract(state, fields, settings, reference_date) -> Mapping[str, Any]:
+    block = settings.extraction
+    if block.vendor == "liquid":
+        return liquid.extract(
+            base_url=block.base_url,
+            api_key=block.api_key,
+            model=block.model,
+            state=state,
+            fields=fields,
+            reference_date=reference_date,
+        )
     return cloudflare.extract(
-        account_id=settings.extraction.account_id,
-        api_token=settings.extraction.api_token,
-        model=settings.extraction.model,
+        account_id=block.account_id,
+        api_token=block.api_token,
+        model=block.model,
         state=state,
         fields=fields,
         reference_date=reference_date,
@@ -165,6 +175,11 @@ class Planner:
     def _act(self, next_call, request, turn: _Turn, decision, plan: ToolPlan,
              settings: settings_mod.Settings, cost: float) -> Any:
         if plan.kind in (EXTRACT, PROBE) and plan.fields and settings.extraction.usable:
+            if settings.extraction.vendor == "liquid":
+                blocked = tuple(name for name in liquid.unsupported(plan.fields) if name in plan.required)
+                if blocked:
+                    return self._payload(next_call, request, turn, decision, plan, cost=cost,
+                                         note=f"liquid cannot fill {','.join(blocked)}")
             answers, extract_cost = self._call_extract(plan, settings, turn.text)
             total = cost + extract_cost
             args, missing, _dropped = arguments(
@@ -251,7 +266,8 @@ class Planner:
 
     def _call_extract(self, plan: ToolPlan, settings: settings_mod.Settings,
                       state: str) -> tuple[dict[str, Answer], float]:
-        passes = cloudflare.passes_for(plan.fields)
+        passes = (liquid.passes_for(plan.fields) if settings.extraction.vendor == "liquid"
+                  else cloudflare.passes_for(plan.fields))
         estimate = estimate_tokens(plan.fields) * passes
         price = settings.extraction.usd_per_mtok / 1_000_000
         if self.ledger:
@@ -266,7 +282,8 @@ class Planner:
             spent = float(estimate)
         cost = spent * price
         if self.ledger:
-            self.ledger.record(cost, provider="cloudflare", model=settings.extraction.model, tag="extract")
+            self.ledger.record(cost, provider=settings.extraction.vendor, model=settings.extraction.model,
+                               tag="extract")
         return normalise(body), cost
 
     # -- receipt ------------------------------------------------------------------------------

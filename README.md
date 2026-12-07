@@ -50,6 +50,36 @@ Two prices, one ledger, one set of caps. Decision: $0.042/1M input tokens. Extra
 billed per pass — clairic answers each text field in its own pass and bills the state once per pass,
 so the cap check estimates `state_tokens × text_fields` before sending.
 
+## Switching the extraction vendor
+
+Extraction is one setting away from a different vendor, because the planner only depends on the
+*clairic answer shape* (`value`, `p_null`, `confidence`, `span`) — every vendor adapter rewrites its
+own answers into it.
+
+```yaml
+plugins:
+  entries:
+    system-one-planner:
+      settings:
+        extraction_vendor: liquid      # clairic (default) | liquid
+        liquid_base_url: https://api.liquid.ai
+        liquid_model: <the model id Liquid publishes>
+        liquid_api_key: ""            # blank uses LIQUID_API_KEY
+        liquid_usd_per_mtok: 0.0
+```
+
+Liquid takes the System One contract at `/decisions/v1/systemone` — `{model, state, questions}`, one
+typed question per argument — where clairic takes `fields`. `vendor/liquid.py` maps the derived field
+specs to Liquid questions and the answers back, so no caller changes.
+
+Two honest limits, both tested rather than assumed:
+
+- Liquid's type set has no `list` or `object`, so an argument of that kind is reported unsupported and
+  the whole call opens the creative window instead of sending a string where an array belongs.
+- The response envelope and the price are **unverified** — there is no live fixture yet. The adapter
+  parses tolerantly, the price defaults to `0.0` so the ledger under-reports rather than invents, and
+  `liquid_model` has no default so the vendor stays unusable until you name what you have.
+
 ## Limits worth knowing
 
 - Extraction types `object`, `oneOf`, nested arrays and free-form payloads are not extractable. Every
@@ -63,12 +93,13 @@ so the cap check estimates `state_tokens × text_fields` before sending.
 
 ## Status
 
-Phases 0–7 are in: the decision loop, clarification through Hermes' own `clarify` tool, the tool gate,
-the `/planner` receipt, and the cache invariants. Live on 2026-12-07: a time request resolved through
-clef + clairic with **zero LLM calls**; a zone that was never mentioned produced a `clarify` call with
-the enum's own choices; a script request and a memory request opened the creative window instead of
-inventing their payloads; a greeting rendered. 126 tests pass, three live integration cases pass with
-`S1P_LIVE=1`.
+Phases 0–8 are in: the decision loop, clarification through Hermes' own `clarify` tool, the tool gate,
+the `/planner` receipt, the cache invariants, and a second extraction vendor. Live on 2026-12-07: a
+time request resolved through clef + clairic with **zero LLM calls**; a zone that was never mentioned
+produced a `clarify` call with the enum's own choices; a script request and a memory request opened
+the creative window instead of inventing their payloads; a greeting rendered. 141 unit tests pass,
+three live integration cases pass with `S1P_LIVE=1`.
 
-Not yet done: enabling it in a real profile (deliberately — until the remaining polish lands), the
-Liquid extraction vendor, and a longer eval of the gate phrasing across providers.
+Not yet done: enabling it in a real profile (deliberately — a real agent turn in a scratch
+`HERMES_HOME` is still the missing proof), a live Liquid fixture, and a longer eval of the gate
+phrasing across providers.

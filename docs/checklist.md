@@ -84,8 +84,9 @@ through Workers AI, and both are priced, capped and refused without touching the
 
 ## Phase 8 — Deferred successor (not v1)
 
-- [ ] **W8.1** `vendor/liquid.py` for Liquid's `/v1/systemone` extraction types — verify: `pytest -k liquid` maps `text`/`number`/`date` answers into the same normalised shape.
-- [ ] **W8.2** README section on switching the extraction vendor — verify: documented setting change produces a Liquid request in a mocked test.
+- [x] **W8.1** `vendor/liquid.py` for Liquid's `/decisions/v1/systemone` extractor — verify: `pytest tests/test_liquid.py` maps `text`/`number`/`date` questions out and answers back into the clairic shape, so `extract.normalise` needs no change.
+- [x] **W8.2** switching the vendor is one setting, and a refusal rather than a mistype when Liquid cannot fill a type — verify: `test_switching_the_setting_produces_a_liquid_request` drives the planner's own dispatch, and `test_the_planner_hands_unsupported_arguments_to_the_llm` asserts a required `list` opens the creative window with `liquid cannot fill tags` in the receipt.
+- [x] **W8.3** no invented facts about an unverified vendor — verify: `liquid_model` defaults to `""` (unusable, falls through), `liquid_usd_per_mtok` defaults to `0.0` (under-reports), and both are stated in the README.
 
 ## Definition of done
 
