@@ -1,0 +1,28 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 26.4,
+  "turn_seconds": 20.63,
+  "model_turns": 5,
+  "tool_runs": 7,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 104014,
+  "output_tokens": 1463,
+  "cache_read_tokens": 84686,
+  "api_calls": 5,
+  "session_id": "local-ee0f8f9fe1a44e1d12b07267dfd44628524adc4e80349e4586bd4f1d04e5e361",
+  "planner_calls": 3,
+  "planner_usd": 0.00017153,
+  "outcome": {
+    "answer_chars": 121
+  },
+  "stdout_tail": [
+    "None. The repo has issues enabled and its open count is 0, confirmed by both the issues REST endpoint and the search API."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-1"
+}

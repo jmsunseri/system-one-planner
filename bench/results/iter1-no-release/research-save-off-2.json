@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 27.5,
+  "turn_seconds": 21.32,
+  "model_turns": 7,
+  "tool_runs": 7,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 154490,
+  "output_tokens": 1614,
+  "cache_read_tokens": 150528,
+  "api_calls": 7,
+  "session_id": "local-1fbc852ca058246dacd6783f21d2047a3832673a185e2c0476d19dfaeee779bb",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 509,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- [Taiwan mulling tighter export controls for chips](https://www.taipeitimes.com/News/front/archives/2026/12/07/2003869007) \u2014 Taipei Times",
+    "- [Taiwan stocks plunge more than 5pc in chipmaker selloff](https://www.malaymail.com/news/money/2026/12/07/taiwan-stocks-plunge-more-than-5pc-in-chipmaker-selloff/246327) \u2014 Malay Mail"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

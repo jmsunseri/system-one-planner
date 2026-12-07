@@ -1,0 +1,28 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 10.9,
+  "turn_seconds": 4.55,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 19957,
+  "output_tokens": 118,
+  "cache_read_tokens": 4266,
+  "api_calls": 1,
+  "session_id": "local-c924ab6c34d4bad62882665ffbf41fe8f3e4557e4108534efe5baa32ced13ec0",
+  "planner_calls": 1,
+  "planner_usd": 5.221e-05,
+  "outcome": {
+    "answer_chars": 395
+  },
+  "stdout_tail": [
+    "A decision model represents states, actions, and outcomes with explicit utilities and probabilities so it can compute which action is best, whereas a language model learns a statistical distribution over token sequences and generates likely continuations without any built-in notion of goals or payoff. In short, the decision model is built to choose, and the language model is built to predict."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-1"
+}

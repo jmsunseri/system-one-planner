@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 40.7,
+  "turn_seconds": 34.11,
+  "model_turns": 8,
+  "tool_runs": 8,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 192969,
+  "output_tokens": 1847,
+  "cache_read_tokens": 167046,
+  "api_calls": 8,
+  "session_id": "local-ba672b1ddde8fde231b79790e469823329c8250b283bbbeef716c222fb5a5918",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 469,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "    - [Taiex posts 4th steepest daily fall amid U.S. chip export concerns](https://focustaiwan.tw/business/202612070013)  (Focus Taiwan)",
+    "",
+    "Saved to /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2/urls.md"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

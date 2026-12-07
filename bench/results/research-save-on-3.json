@@ -1,0 +1,29 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 3,
+  "profile": "bench-on",
+  "seconds": 39.4,
+  "turn_seconds": 32.71,
+  "exit_code": 0,
+  "input_tokens": 160315,
+  "output_tokens": 1915,
+  "cache_read_tokens": 129308,
+  "api_calls": 10,
+  "session_id": "local-f50e49900e642f213a646707ef72732a1b4ceae2f9ac07311286f39dbd908f81",
+  "planner_calls": 9,
+  "planner_usd": 0.00547841,
+  "outcome": {
+    "answer_chars": 364,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done. `/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-3/urls.md` contains two markdown links to this week's Focus Taiwan pieces (Dec 2 central-bank rate outlook, Dec 7 Taiex 5.07% drop).",
+    "",
+    "Caveat: the search backend here can only search, not extract pages, so the titles/URLs come from the site's own listing feed \u2014 not from fetching each article."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-3"
+}

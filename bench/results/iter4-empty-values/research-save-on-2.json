@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 61.5,
+  "turn_seconds": 55.1,
+  "model_turns": 15,
+  "tool_runs": 15,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 356159,
+  "output_tokens": 4097,
+  "cache_read_tokens": 347090,
+  "api_calls": 15,
+  "session_id": "local-170a41b3d7de846f5b1447152c21e0ea7c02e712a1adc09bcf742f4953ddec9f",
+  "planner_calls": 5,
+  "planner_usd": 0.00029329,
+  "outcome": {
+    "answer_chars": 250,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- \u5c55\u671b2027\u7e3d\u7d93 \u53f0\u7063\u4eba\u5747GDP\u5c07\u767b5\u842c\u7f8e\u5143 \u2014 \u5de5\u5546\u6642\u5831, 2026-12-07",
+    "- \u53f0\u7063\u7d93\u6fdf\u7a69\u5065\u6210\u9577 GDP\u8b8a\u52d5\u5f71\u97ff\u6295\u8cc7AI\u80a1\u7b56\u7565 \u2014 \u4e2d\u6642\u65b0\u805e\u7db2, 2026-12-06"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

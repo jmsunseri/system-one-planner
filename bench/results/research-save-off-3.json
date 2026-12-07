@@ -1,0 +1,29 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 3,
+  "profile": "bench-off",
+  "seconds": 15.0,
+  "turn_seconds": 8.62,
+  "exit_code": 0,
+  "input_tokens": 63014,
+  "output_tokens": 426,
+  "cache_read_tokens": 43484,
+  "api_calls": 3,
+  "session_id": "local-a187dee6514e1aac6017612ad86f56ed06bc4ee36c47fd70db6ea2915fdeac8b",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 246,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-3/urls.md \u2014 two links, both from Dec 6\u20137, 2026:",
+    "- Reuters: Taiwan working with US on AI server transshipment probe",
+    "- Taipei Times: Taiwan mulling tighter chip export controls"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-3"
+}

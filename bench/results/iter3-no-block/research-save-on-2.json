@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 55.9,
+  "turn_seconds": 49.24,
+  "model_turns": 16,
+  "tool_runs": 15,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 380484,
+  "output_tokens": 4028,
+  "cache_read_tokens": 372856,
+  "api_calls": 16,
+  "session_id": "local-befa62cc8447e02eff119b4f650acfb6d06fdc2fa920d4846f89ed5a42e7fc93",
+  "planner_calls": 6,
+  "planner_usd": 0.00036717,
+  "outcome": {
+    "answer_chars": 577,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Central bank intervention sends Taiwan's forex reserves down for 3rd straight month (Dec 5)",
+    "",
+    "Both URLs were fetched and returned HTTP 200 with matching headlines. Note: web_search/web_extract/browser were non-functional in this session (\"planner did not choose a tool\"), so I sourced via terminal \u2014 Google News RSS for discovery, Focus Taiwan's business index for canonical URLs."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

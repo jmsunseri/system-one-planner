@@ -1,9 +1,10 @@
-"""The gate: an unclaimed turn is untouched, a claimed turn refuses anything the planner did not choose."""
+"""The gate authorises the planner's own calls and never blocks the model's."""
 
 from __future__ import annotations
 
-from system_one_planner.gate import REFUSAL, Gate
+from system_one_planner.gate import Gate
 from system_one_planner.plugin import make_tool_execution
+from system_one_planner.respond import tool_call
 
 
 class Next:
@@ -27,18 +28,10 @@ def test_an_unclaimed_turn_is_never_touched():
     assert len(nxt.calls) == 1
 
 
-def test_a_claimed_turn_refuses_an_unchosen_tool_once():
+def test_a_claimed_turn_never_refuses_the_models_own_tool():
+    """The refusal was the bug: it told a working model to answer from results it did not have."""
     gate = Gate()
     gate.claim("s1", "t1")
-    result, nxt = call(gate, "terminal")
-    assert result == REFUSAL
-    assert nxt.calls == []
-
-
-def test_the_second_attempt_is_a_safety_valve_not_a_loop():
-    gate = Gate()
-    gate.claim("s1", "t1")
-    call(gate, "terminal")
     result, nxt = call(gate, "terminal")
     assert result == "tool-result"
     assert len(nxt.calls) == 1
@@ -50,8 +43,7 @@ def test_an_authorised_tool_runs_and_the_authorisation_is_consumed():
     gate.authorise("s1", "t1", "terminal")
     first, nxt = call(gate, "terminal")
     assert first == "tool-result" and len(nxt.calls) == 1
-    second, _ = call(gate, "terminal")
-    assert second == REFUSAL
+    assert gate.take("s1", "t1", "terminal") is False  # the single authorisation was used
 
 
 def test_authorisation_does_not_leak_between_turns():
@@ -59,24 +51,8 @@ def test_authorisation_does_not_leak_between_turns():
     gate.claim("s1", "t1")
     gate.authorise("s1", "t1", "terminal")
     result, nxt = call(gate, "terminal", turn="t2")
-    assert result == "tool-result"  # t2 was never claimed, so it is not gated
+    assert result == "tool-result"
     assert gate.take("s1", "t1", "terminal") is True
-
-
-def test_a_claimed_turn_allows_its_authorised_tool_and_nothing_else():
-    gate = Gate()
-    gate.claim("s1", "t1")
-    gate.authorise("s1", "t1", "time")
-    assert call(gate, "terminal")[0] == REFUSAL
-    assert call(gate, "time")[0] == "tool-result"
-
-
-def test_each_planner_frame_gets_its_own_refusal_budget():
-    gate = Gate()
-    gate.claim("s1", "t1")
-    assert call(gate, "terminal")[0] == REFUSAL
-    gate.claim("s1", "t1")  # next iteration of the same turn
-    assert call(gate, "terminal")[0] == REFUSAL  # refused again, not bypassed
 
 
 def test_clear_turn_releases_everything():
@@ -130,3 +106,9 @@ def test_planner_does_not_claim_when_it_falls_through():
     planner.on_llm_execution(request, lambda req: "llm", api_mode="chat_completions",
                              session_id="s1", turn_id="t1")
     assert not gate.claimed("s1", "t1")
+
+
+def test_the_synthesised_call_shape_is_what_the_gate_authorises():
+    """A guard on the contract the middleware relies on."""
+    call = tool_call("time", {"zone": "local"})
+    assert call.function["name"] == "time" if isinstance(call.function, dict) else call.function.name == "time"

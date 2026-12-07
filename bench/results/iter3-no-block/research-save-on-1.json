@@ -1,0 +1,30 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 62.6,
+  "turn_seconds": 55.88,
+  "model_turns": 14,
+  "tool_runs": 16,
+  "empty_writes": 4,
+  "exit_code": 0,
+  "input_tokens": 297354,
+  "output_tokens": 2236,
+  "cache_read_tokens": 252004,
+  "api_calls": 14,
+  "session_id": "local-39b455a2497daa12c35a22632728ae4893ad6c05dd92567b1cb05f7753a79822",
+  "planner_calls": 9,
+  "planner_usd": 0.00737092,
+  "outcome": {
+    "answer_chars": 222,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done \u2014 /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1/urls.md now holds two markdown links to Focus Taiwan articles published this week (Dec 4 and Dec 2, 2026), both fetched and confirmed with HTTP 200."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

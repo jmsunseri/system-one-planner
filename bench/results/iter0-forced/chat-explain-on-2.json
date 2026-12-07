@@ -1,0 +1,28 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 9.7,
+  "turn_seconds": 4.51,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 19944,
+  "output_tokens": 191,
+  "cache_read_tokens": 2352,
+  "api_calls": 1,
+  "session_id": "local-3ed81dee8396eb63a9394a05d51407340061cc04a7d07c0090e7d712c27d3814",
+  "planner_calls": 1,
+  "planner_usd": 5.221e-05,
+  "outcome": {
+    "answer_chars": 498
+  },
+  "stdout_tail": [
+    "A decision model is an explicit formal structure \u2014 states, available actions, outcomes, and preferences/utilities \u2014 that computes which choice is best given evidence and objectives, so its reasoning is inspectable and its answers are decisions. A language model is a statistical predictor of token sequences trained on text to produce fluent continuations, with no built-in representation of actions, utilities, or consequences unless they happen to be implied by the patterns in its training data."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-2"
+}

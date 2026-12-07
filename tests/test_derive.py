@@ -133,23 +133,41 @@ def test_one_plain_string_is_the_models_to_write():
     assert single is not None and worth_extracting(single) is False
 
 
-def test_several_arguments_are_extracted():
+def test_several_constrained_arguments_are_extracted():
     from system_one_planner.derive import worth_extracting
 
-    pair = plan_tool({"name": "write_file", "description": "Write a file.",
+    pair = plan_tool({"name": "search", "description": "Search.",
                       "parameters": {"type": "object",
-                                     "properties": {"path": {"type": "string"},
-                                                    "content": {"type": "string"}},
-                                     "required": ["path", "content"]}})
+                                     "properties": {"limit": {"type": "integer"},
+                                                    "sort": {"type": "string", "enum": ["new", "old"]}},
+                                     "required": ["limit", "sort"]}})
     assert pair is not None and worth_extracting(pair) is True
 
 
-def test_one_required_value_that_is_not_a_string_is_extracted():
+def test_a_single_constrained_value_is_extracted():
     from system_one_planner.derive import worth_extracting
 
     counted = plan_tool({"name": "list_issues", "description": "List issues.",
                          "parameters": {"type": "object",
-                                        "properties": {"repo": {"type": "string"},
-                                                       "limit": {"type": "integer"}},
-                                        "required": ["repo", "limit"]}})
+                                        "properties": {"limit": {"type": "integer"}},
+                                        "required": ["limit"]}})
     assert counted is not None and worth_extracting(counted) is True
+
+
+def test_a_plan_the_model_must_finish_is_not_worth_extracting():
+    """write_file needs a payload, so filling its path buys nothing — the call cannot be synthesised."""
+    from system_one_planner.derive import worth_extracting
+
+    both_text = plan_tool({"name": "write_file", "description": "Write a file.",
+                           "parameters": {"type": "object",
+                                          "properties": {"path": {"type": "string"},
+                                                         "content": {"type": "string"}},
+                                          "required": ["path", "content"]}})
+    assert both_text is not None and worth_extracting(both_text) is False
+
+    enum_and_text = plan_tool({"name": "tag", "description": "Tag a file.",
+                               "parameters": {"type": "object",
+                                              "properties": {"mode": {"type": "string", "enum": ["a", "b"]},
+                                                             "note": {"type": "string"}},
+                                              "required": ["mode", "note"]}})
+    assert enum_and_text is not None and worth_extracting(enum_and_text) is False

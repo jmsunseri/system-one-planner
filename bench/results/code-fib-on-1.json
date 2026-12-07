@@ -4,26 +4,29 @@
   "arm": "on",
   "repeat": 1,
   "profile": "bench-on",
-  "seconds": 42.0,
-  "turn_seconds": 35.97,
+  "seconds": 54.5,
+  "turn_seconds": 43.45,
+  "model_turns": 12,
+  "tool_runs": 11,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 68015,
-  "output_tokens": 1993,
-  "cache_read_tokens": 46842,
-  "api_calls": 5,
-  "session_id": "local-62a4694e356831850521d7c65714b09efbdfe7ae15c5a08a34bc0c3ae566633b",
-  "planner_calls": 5,
-  "planner_usd": 0.00039174,
+  "input_tokens": 4181,
+  "output_tokens": 2076,
+  "cache_read_tokens": 257772,
+  "api_calls": 12,
+  "session_id": "local-424b52272fe9cb0d9725fde2c901edc5cc6cad8d0d71b546f7a5cd7d8038100a",
+  "planner_calls": 6,
+  "planner_usd": 0.00046691,
   "outcome": {
-    "answer_chars": 1893,
+    "answer_chars": 5099,
     "artifact": true,
     "tests_pass": true,
-    "tests_tail": "10 passed in 0.27s"
+    "tests_tail": "5 passed in 0.05s"
   },
   "stdout_tail": [
-    "============================== 10 passed in 0.42s ==============================",
-    "",
-    "Note: the three required cases are covered twice \u2014 at the function level in test_core.py and end-to-end through the CLI in test_cli.py."
+    "Session:        local-424b52272fe9cb0d9725fde2c901edc5cc6cad8d0d71b546f7a5cd7d8038100a",
+    "Duration:       47s",
+    "Messages:       24 (1 user, 22 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-1"

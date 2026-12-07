@@ -1,0 +1,28 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 19.9,
+  "turn_seconds": 13.78,
+  "model_turns": 3,
+  "tool_runs": 2,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 60721,
+  "output_tokens": 521,
+  "cache_read_tokens": 60158,
+  "api_calls": 3,
+  "session_id": "local-b08f07469de50303e89b5a19939b3e34ed9054a1608680ae93dbba445ef77e8b",
+  "planner_calls": 3,
+  "planner_usd": 0.00016644,
+  "outcome": {
+    "answer_chars": 105
+  },
+  "stdout_tail": [
+    "No open issues \u2014 the repo has zero open issues and zero open PRs (GitHub API, unauthenticated, HTTP 200)."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-1"
+}

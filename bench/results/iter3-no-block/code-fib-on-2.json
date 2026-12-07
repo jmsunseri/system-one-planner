@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 37.7,
+  "turn_seconds": 31.8,
+  "model_turns": 6,
+  "tool_runs": 9,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 130521,
+  "output_tokens": 2336,
+  "cache_read_tokens": 127266,
+  "api_calls": 6,
+  "session_id": "local-dd884f436999493b3b62879b1bc48506e396d6777c4374f3422ed39eb3a63d35",
+  "planner_calls": 2,
+  "planner_usd": 0.00011797,
+  "outcome": {
+    "answer_chars": 1731,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "7 passed in 0.27s"
+  },
+  "stdout_tail": [
+    "============================== 7 passed in 0.40s ===============================",
+    "",
+    "CLI spot-checks: `python -m fibcli 10` -> 55, `0` -> 0, `1` -> 1, `-3` -> \"error: n must be non-negative\" with exit code 2."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2"
+}

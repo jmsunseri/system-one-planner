@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 42.8,
+  "turn_seconds": 36.61,
+  "model_turns": 8,
+  "tool_runs": 7,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 181233,
+  "output_tokens": 3198,
+  "cache_read_tokens": 175748,
+  "api_calls": 8,
+  "session_id": "local-23cf9d5d2a6a9780006e8ac017f991c787e03f46a2db93728735e11dc5d87174",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1994,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "17 passed in 0.09s"
+  },
+  "stdout_tail": [
+    "    /home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2/venv/bin/python -m pytest",
+    "",
+    "One caveat worth knowing: invoking the venv python via a relative path (`../venv/bin/python`) triggers a Python 3.14 `RuntimeWarning: Unexpected value in sys.prefix` and the tests still pass; use the absolute path above for clean output."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2"
+}

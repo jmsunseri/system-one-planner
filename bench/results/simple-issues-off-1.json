@@ -4,21 +4,26 @@
   "arm": "off",
   "repeat": 1,
   "profile": "bench-off",
-  "seconds": 19.1,
-  "turn_seconds": 12.73,
+  "seconds": 22.4,
+  "turn_seconds": 12.05,
+  "model_turns": 4,
+  "tool_runs": 3,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 82062,
-  "output_tokens": 837,
-  "cache_read_tokens": 80278,
+  "input_tokens": 970,
+  "output_tokens": 600,
+  "cache_read_tokens": 80222,
   "api_calls": 4,
-  "session_id": "local-9822e5f4988bc5b3b04e4726bea41e93a864631d75b93914d098f470eab36739",
+  "session_id": "local-3cf52feeb1db53d1f3c6f68815981d802f549a03ddaa9c82e604b5294eabb7a6",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 210
+    "answer_chars": 1121
   },
   "stdout_tail": [
-    "None. jmsunseri/system-one-planner has zero open issues \u2014 and zero issues of any state (none closed either). Issues are enabled on the repo (it's public), so the empty result is real, not a permission artifact."
+    "Session:        local-3cf52feeb1db53d1f3c6f68815981d802f549a03ddaa9c82e604b5294eabb7a6",
+    "Duration:       15s",
+    "Messages:       8 (1 user, 6 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-1"

@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 45.3,
+  "turn_seconds": 38.4,
+  "model_turns": 8,
+  "tool_runs": 10,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 236181,
+  "output_tokens": 1901,
+  "cache_read_tokens": 219842,
+  "api_calls": 8,
+  "session_id": "local-ce11c4d9d4abe2c2975feb6a9146f6fbf32c5bb79034311ff156d6bbb1783895",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 353,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Taiwan outpaces Korea as chip production boosts growth \u2014 Chosunbiz, Dec 7, 2026",
+    "",
+    "Both pages loaded and their titles/dates verified against the live site."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1"
+}

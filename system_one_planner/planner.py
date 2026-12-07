@@ -87,6 +87,16 @@ class _Turn:
     text: str
     state: Mapping[str, Any]
 
+    def user_text(self) -> str:
+        """Everything the user actually said this turn, newest last."""
+        messages = self.state.get("messages") or []
+        said = [
+            str(message.get("content") or "")
+            for message in messages
+            if isinstance(message, Mapping) and message.get("role") == "user"
+        ]
+        return "\n".join(part for part in said if part.strip()) or self.text
+
 
 class Planner:
     def __init__(
@@ -165,10 +175,11 @@ class Planner:
                 # It wanted a tool but named none it was offered: an unparsed answer, not an opinion.
                 return self._render(next_call, request, turn, decision=decision, cost=cost,
                                     note="no valid tool chosen")
-            # A confident "no tool" is a decision, so the turn is gated: the model may not invent one.
-            if self.gate is not None:
-                self.gate.claim(turn.session, turn.turn_id)
-            return self._render(next_call, request, turn, decision=decision, cost=cost, keep_claim=True)
+            # "No tool" is an opinion, not a prohibition. It was once enforced by refusing the model's
+            # tool calls; the measured cost was a poisoned turn every time the opinion was wrong, and
+            # the saving was zero — the model still has to answer. So it renders, ungated.
+            return self._render(next_call, request, turn, decision=decision, cost=cost,
+                                note="no tool needed")
         if decision.confidence < MIN_TOOL_CONFIDENCE:
             return self._render(next_call, request, turn, decision=decision, cost=cost,
                                 note=f"low confidence {decision.confidence:.2f}")
@@ -209,6 +220,7 @@ class Planner:
                 turn.text,
                 p_null_threshold=settings.p_null_threshold,
                 min_confidence=settings.min_confidence,
+                user_text=turn.user_text(),
             )
             if not missing:
                 self._record(turn, decision, plan, "extract", fields=args,
@@ -244,24 +256,19 @@ class Planner:
 
     def _payload(self, next_call, request, turn: _Turn, decision, plan: ToolPlan, *, cost: float,
                  note: str) -> Any:
-        """The creative window: the tool is chosen, the LLM writes only its payload.
+        """Hand the turn back untouched: the tool is right, but the arguments are the model's to write.
 
-        ``tools`` is narrowed to the chosen tool as well as forced, because that is the shape every
-        provider accepts without argument; the cost is a changed tool block (see R2).
+        This used to narrow ``tools`` to the chosen tool and set ``tool_choice`` to it. Forcing the
+        call before the model had anything to put in it made it write empty files and loop —
+        ``research-save`` spent four ``write_file`` calls of four bytes each, sixteen tool runs against
+        stock's three, on a task stock finished in a third of the time. A planner that cannot fill the
+        arguments has nothing to enforce, so it enforces nothing: the request goes through as it came
+        in, and the turn costs one clef call.
         """
-        tool_def = next(
-            (tool for tool in request["tools"] if (tool.get("function") or {}).get("name") == plan.name),
-            None,
-        )
-        narrowed = {
-            **request,
-            "tools": [tool_def] if tool_def else request["tools"],
-            "tool_choice": {"type": "function", "function": {"name": plan.name}},
-        }
-        self._record(turn, decision, plan, "creative", cost=cost, note=note)
         if self.gate is not None:
-            self.gate.authorise(turn.session, turn.turn_id, plan.name)
-        return next_call(narrowed)
+            self.gate.clear_turn(turn.session, turn.turn_id)
+        self._record(turn, decision, plan, "creative", cost=cost, note=note)
+        return next_call(request)
 
     def _render(self, next_call, request, turn: _Turn, *, decision=None, plan: ToolPlan | None = None,
                 cost: float = 0.0, note: str = "", keep_claim: bool = False) -> Any:

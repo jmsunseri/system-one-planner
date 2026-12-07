@@ -1,0 +1,28 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 22.5,
+  "turn_seconds": 16.58,
+  "model_turns": 4,
+  "tool_runs": 4,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 81671,
+  "output_tokens": 655,
+  "cache_read_tokens": 80646,
+  "api_calls": 4,
+  "session_id": "local-c8d7469122ff21cda8d4a5f54de9d359606734d64d5f63c6470ed82887b885bc",
+  "planner_calls": 4,
+  "planner_usd": 0.00023511,
+  "outcome": {
+    "answer_chars": 187
+  },
+  "stdout_tail": [
+    "There are none. `jmsunseri/system-one-planner` has zero open issues (and zero in any state \u2014 no closed ones either). Issues are enabled on the repo, so it's genuinely empty, not disabled."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-2"
+}

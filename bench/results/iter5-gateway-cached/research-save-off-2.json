@@ -1,0 +1,30 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 34.7,
+  "turn_seconds": 28.1,
+  "model_turns": 6,
+  "tool_runs": 8,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 162587,
+  "output_tokens": 1508,
+  "cache_read_tokens": 151306,
+  "api_calls": 6,
+  "session_id": "local-ff9679b2b375baf336416a80830fdbc339a45420263cb96f5396385f684b6986",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 186,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done. Both articles verified live (publication dates Dec 1 and Dec 3, 2026) and saved as two markdown links in /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2/urls.md"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

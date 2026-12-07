@@ -1,0 +1,28 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 27.7,
+  "turn_seconds": 21.36,
+  "model_turns": 5,
+  "tool_runs": 4,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 105536,
+  "output_tokens": 1188,
+  "cache_read_tokens": 85922,
+  "api_calls": 5,
+  "session_id": "local-5a159a7b9aa688104bb4bcf2d8bcc86dbe70ea8acb1f61bcf9742c9b50aad3c3",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 193
+  },
+  "stdout_tail": [
+    "None. The repo has zero open issues \u2014 and zero issues or PRs in any state. `open_issues_count` is 0, issues are enabled, and the repo is public, so the anonymous API read is authoritative here."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-1"
+}

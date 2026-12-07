@@ -4,23 +4,26 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 27.2,
-  "turn_seconds": 21.21,
+  "seconds": 26.8,
+  "turn_seconds": 16.45,
+  "model_turns": 3,
+  "tool_runs": 3,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 82298,
-  "output_tokens": 1070,
-  "cache_read_tokens": 80832,
-  "api_calls": 4,
-  "session_id": "local-d32c39d506382c34df4d7f8c220b5d70d0f13ddca524be6bb7772d8a63c4a94f",
-  "planner_calls": 4,
-  "planner_usd": 0.00023805,
+  "input_tokens": 1013,
+  "output_tokens": 499,
+  "cache_read_tokens": 59872,
+  "api_calls": 3,
+  "session_id": "local-b19becc99da7ba9fefbd445b9f7d406deed2e167b92168ffef353a476b23b1bb",
+  "planner_calls": 3,
+  "planner_usd": 0.00017026,
   "outcome": {
-    "answer_chars": 391
+    "answer_chars": 1124
   },
   "stdout_tail": [
-    "No open issues. jmsunseri/system-one-planner is public, issues are enabled, and both the issues list and the search API return zero \u2014 in fact there are zero issues in any state (none open, none closed).",
-    "",
-    "Note: `gh` CLI isn't authenticated here, so this came from unauthenticated REST API calls (`/repos/.../issues`, `/search/issues`, and the repo metadata confirming `open_issues_count: 0`)."
+    "Session:        local-b19becc99da7ba9fefbd445b9f7d406deed2e167b92168ffef353a476b23b1bb",
+    "Duration:       19s",
+    "Messages:       7 (1 user, 5 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-2"

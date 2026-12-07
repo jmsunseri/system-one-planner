@@ -59,7 +59,14 @@ def usable(answer: Answer, *, p_null_threshold: float, min_confidence: float) ->
         return False
     if answer.null_probability > p_null_threshold:
         return False
-    return answer.confidence >= min_confidence
+    if answer.confidence < min_confidence:
+        return False
+    # An empty value is not a value. Clairic will happily return "" with a high confidence when the
+    # field is absent from the request; taken at face value that produced four-byte files written by
+    # the planner itself, without the model ever being asked.
+    if isinstance(answer.value, str) and not answer.value.strip():
+        return False
+    return True
 
 
 def grounded(answer: Answer, text: str) -> bool:
@@ -78,12 +85,18 @@ def arguments(
     *,
     p_null_threshold: float,
     min_confidence: float,
+    user_text: str | None = None,
 ) -> tuple[dict[str, Any], list[str], list[str]]:
     """``(args, missing_required, dropped_optional)``.
 
     A constrained argument is taken when clairic is confident. A generative one must also be grounded:
     if it is not, a required one hands the tool to the LLM and an optional one is simply dropped.
+
+    A generative value must be grounded in what the *user* said, not in the rendered turn. The turn
+    carries the model's own words, so "done" from its previous reply was grounded, extracted, and
+    written to the file three times over — a payload the assistant wrote is not an instruction.
     """
+    reference = text if user_text is None else user_text
     args: dict[str, Any] = {}
     missing: list[str] = []
     dropped: list[str] = []
@@ -91,10 +104,14 @@ def arguments(
 
     for name, _spec in plan.fields.items():
         answer = answers.get(name)
+        # A generative value is never taken from the extractor. "Save the links, then say done" made
+        # clairic answer ``content="done"`` — grounded in the request, and wrong — and the planner
+        # wrote it into the file three times. Text the user did not dictate is the model's to write;
+        # the planner only fills values it can quote from a closed set.
         ok = (
             answer is not None
+            and name not in generative
             and usable(answer, p_null_threshold=p_null_threshold, min_confidence=min_confidence)
-            and (name not in generative or grounded(answer, text))
         )
         if ok and answer is not None:
             args[name] = answer.value

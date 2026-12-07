@@ -45,6 +45,11 @@ def clef(tool, *, noul=0.95, confidence=0.9):
     return decide
 
 
+def clef_none(noul=0.05):
+    """A confident no-tool verdict: clef says this turn needs no tool at all."""
+    return lambda state, criteria, cfg: {"answers": {"needs_tool": {"type": "noul", "noul": noul}}}
+
+
 def clairic(**answers):
     def extract(state, fields, cfg, reference_date):
         return {"answers": {name: {"type": "text", "value": value, "p_null": 1e-6, "confidence": 0.99,
@@ -75,11 +80,12 @@ def run(planner, req, **context):
     return result, nxt
 
 
-def planner(decide_fn=None, extract_fn=None, overrides=None, cfg=None):
+def planner(decide_fn=None, extract_fn=None, overrides=None, cfg=None, gate=None):
     return Planner(
         load_settings=lambda: cfg or settings(),
         decisions=DecisionLog(),
         overrides=overrides or {},
+        gate=gate,
         decide_fn=decide_fn or clef("time"),
         extract_fn=extract_fn or clairic(zone="local"),
     )
@@ -104,16 +110,16 @@ def test_an_extractable_tool_is_called_without_the_llm():
     assert json.loads(message.tool_calls[0].function.arguments) == {"zone": "local"}
 
 
-def test_a_grounded_payload_is_extracted_not_written():
+def test_a_payload_is_written_by_the_model_even_when_it_is_quoted():
+    """"Save the links, then say done" once produced write_file(content="done") with no model call."""
     text = "write hello to notes.txt"
     result, nxt = run(
         planner(clef("write_file"), clairic(path="notes.txt", content="hello")),
         request(text),
         **CTX,
     )
-    assert nxt.calls == []
-    assert json.loads(result.choices[0].message.tool_calls[0].function.arguments) == {
-        "path": "notes.txt", "content": "hello"}
+    assert result == "llm-response"
+    assert nxt.calls[0]["messages"] == request(text)["messages"]
 
 
 def test_an_invented_payload_opens_the_creative_window():
@@ -124,16 +130,16 @@ def test_an_invented_payload_opens_the_creative_window():
         **CTX,
     )
     assert result == "llm-response"
-    forced = nxt.calls[0]
-    assert forced["tool_choice"] == {"type": "function", "function": {"name": "write_file"}}
-    assert [tool["function"]["name"] for tool in forced["tools"]] == ["write_file"]
-    assert forced["messages"] == request(text)["messages"]
+    passed = nxt.calls[0]
+    assert "tool_choice" not in passed
+    assert passed["tools"] == request(text)["tools"]
+    assert passed["messages"] == request(text)["messages"]
 
 
 def test_an_opaque_tool_goes_straight_to_the_creative_window():
     result, nxt = run(planner(clef("memory")), request("remember that I like tea"), **CTX)
     assert result == "llm-response"
-    assert nxt.calls[0]["tool_choice"]["function"]["name"] == "memory"
+    assert "tool_choice" not in nxt.calls[0]
 
 
 def test_low_confidence_falls_through():
@@ -217,3 +223,51 @@ def test_the_receipt_records_the_decision_that_was_made():
     assert (row.path, row.tool, row.eligibility) == ("extract", "time", "EXTRACT")
     assert row.needs_tool == pytest.approx(0.95)
     assert row.fields == ("zone",)
+
+
+def test_the_creative_window_releases_the_gate_so_the_model_can_use_its_own_tools():
+    """A claim with nothing authorised refuses every tool the model tries — the empty-write loop."""
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    result, nxt = run(
+        planner(clef("write_file"), clairic(path="notes.txt", content=None), gate=gate),
+        request("write a script that lists large files"),
+        **CTX,
+    )
+    assert result == "llm-response"
+    assert gate.claimed("s1", "t1") is False  # the turn is not gated at all
+
+
+def test_a_no_tool_verdict_mid_turn_does_not_gate_the_model():
+    """After a tool has run, "no tool" is an opinion about finishing, not a prohibition."""
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    text = "find two articles about Taiwan and save them"
+    request_ = {
+        "model": "m",
+        "messages": [
+            {"role": "user", "content": text},
+            {"role": "assistant", "content": None, "tool_calls": [
+                {"id": "c1", "type": "function", "function": {"name": "web_search", "arguments": "{}"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "results"},
+        ],
+        "tools": [{"type": "function", "function": {"name": "web_search", "description": "Search.",
+                                                   "parameters": {"type": "object",
+                                                                  "properties": {"query": {"type": "string"}},
+                                                                  "required": ["query"]}}}],
+    }
+    result, nxt = run(planner(clef_none(), gate=gate), request_, **CTX)
+    assert result == "llm-response"
+    assert gate.claimed("s1", "t1") is False
+
+
+def test_a_no_tool_verdict_never_gates_the_turn():
+    """It used to claim the first frame and refuse the model's tools; that produced the empty writes."""
+    from system_one_planner.gate import Gate
+
+    gate = Gate()
+    result, nxt = run(planner(clef_none(), gate=gate), request("thanks, that is all"), **CTX)
+    assert result == "llm-response"
+    assert gate.claimed("s1", "t1") is False

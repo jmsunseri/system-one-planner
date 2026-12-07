@@ -1,0 +1,30 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 35.9,
+  "turn_seconds": 29.09,
+  "model_turns": 7,
+  "tool_runs": 7,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 163250,
+  "output_tokens": 1277,
+  "cache_read_tokens": 157424,
+  "api_calls": 7,
+  "session_id": "local-23c7f74186f00e0afa81010e88e58160a20a1a7a741034830876c661fe6daa56",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 172,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done. Saved to /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1/urls.md \u2014 both dated this week (Dec 1 and Dec 5, 2026), dates verified on the live pages."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1"
+}

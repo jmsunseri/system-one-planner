@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 41.4,
+  "turn_seconds": 34.72,
+  "model_turns": 8,
+  "tool_runs": 9,
+  "empty_writes": 1,
+  "exit_code": 0,
+  "input_tokens": 156492,
+  "output_tokens": 1389,
+  "cache_read_tokens": 152004,
+  "api_calls": 8,
+  "session_id": "local-77a90344a7b0d6e53f8c0377c6d467d228994785a45035f34a7256024f8a06ba",
+  "planner_calls": 7,
+  "planner_usd": 0.00623883,
+  "outcome": {
+    "answer_chars": 543,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Banks report increase in high-net-worth clients \u2014 .../archives/2026/12/07/2003868993",
+    "",
+    "Note: `terminal` and `execute_code` were both returning \"The planner did not choose a tool\" instead of running, so I used browser + write_file and confirmed the file contents by reading it back."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

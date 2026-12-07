@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 41.2,
+  "turn_seconds": 30.34,
+  "model_turns": 10,
+  "tool_runs": 12,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 18164,
+  "output_tokens": 2461,
+  "cache_read_tokens": 308204,
+  "api_calls": 10,
+  "session_id": "local-9608d543d947d09a9f9ae6dceeeffc1f3bf79e31b43dd689ac60ee2bb3ec3566",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 2534,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Session:        local-9608d543d947d09a9f9ae6dceeeffc1f3bf79e31b43dd689ac60ee2bb3ec3566",
+    "Duration:       34s",
+    "Messages:       23 (1 user, 21 tool calls)"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

@@ -51,13 +51,14 @@ def test_grounding_accepts_a_span_or_a_verbatim_value():
     assert not grounded(answers["c"], text)
 
 
-def test_ungrounded_generative_arguments_block_the_call():
+def test_generative_arguments_are_never_taken_from_the_extractor():
+    """Even a quoted payload is the model's: "then say done" became a 4-byte file, written thrice."""
     plan = plan_tool(TOOL)
     answers = normalise(body(path="notes.txt", content="print('hi')"))
-    args, missing, dropped = arguments(plan, answers, "write print('hi') to notes.txt",
-                                       p_null_threshold=0.15, min_confidence=0.5)
-    assert set(args) == {"path", "content"}  # both appear in the text
-    assert missing == [] and dropped == []
+    args, missing, _dropped = arguments(plan, answers, "write print('hi') to notes.txt",
+                                        p_null_threshold=0.15, min_confidence=0.5)
+    assert args == {}
+    assert missing == ["path", "content"]
 
 
 def test_an_invented_payload_is_reported_missing():
@@ -65,12 +66,12 @@ def test_an_invented_payload_is_reported_missing():
     answers = normalise(body(path="notes.txt", content="print('hi')"))
     args, missing, _dropped = arguments(plan, answers, "write the script to notes.txt",
                                         p_null_threshold=0.15, min_confidence=0.5)
-    assert "content" not in args
-    assert missing == ["content"]
+    assert args == {}
+    assert missing == ["path", "content"]
     assert needs_llm(plan, missing)
 
 
-def test_an_optional_ungrounded_argument_is_dropped_not_blocking():
+def test_an_optional_argument_that_is_not_text_is_taken_or_dropped():
     tool = {
         "type": "function",
         "function": {
@@ -89,6 +90,40 @@ def test_an_optional_ungrounded_argument_is_dropped_not_blocking():
     }})
     args, missing, dropped = arguments(plan, answers, "read a.txt", p_null_threshold=0.15,
                                        min_confidence=0.5)
-    assert args == {"path": "a.txt"}
-    assert missing == []
+    assert args == {}                    # path is text, so it belongs to the model
+    assert missing == ["path"]
     assert dropped == ["offset"]
+
+
+def test_an_empty_string_is_not_a_filled_argument():
+    """Clairic returns "" with confidence when the field is absent; the model must write it instead."""
+    from system_one_planner.extract import Answer, usable
+
+    blank = Answer(value="", null_probability=0.0, confidence=0.99, span=None, raw={})
+    assert usable(blank, p_null_threshold=0.15, min_confidence=0.5) is False
+    spaced = Answer(value="   ", null_probability=0.0, confidence=0.99, span=None, raw={})
+    assert usable(spaced, p_null_threshold=0.15, min_confidence=0.5) is False
+    real = Answer(value="hi", null_probability=0.0, confidence=0.99, span=None, raw={})
+    assert usable(real, p_null_threshold=0.15, min_confidence=0.5) is True
+
+
+def test_a_generative_value_the_assistant_wrote_is_not_an_instruction():
+    """The model said "done"; that is not a payload the planner may write on its behalf."""
+    from system_one_planner.derive import plan_tool
+    from system_one_planner.extract import Answer, arguments
+
+    plan = plan_tool({"name": "write_file", "description": "Write a file.",
+                      "parameters": {"type": "object",
+                                     "properties": {"path": {"type": "string"},
+                                                    "content": {"type": "string"}},
+                                     "required": ["path", "content"]}})
+    answers = {
+        "path": Answer(value="/tmp/u.md", null_probability=0.0, confidence=0.99, span=None, raw={}),
+        "content": Answer(value="done", null_probability=0.0, confidence=0.99, span=None, raw={}),
+    }
+    turn = "user: save two links\\nassistant: done\\ntool: ok"
+    args, missing, _dropped = arguments(plan, answers, turn, p_null_threshold=0.15,
+                                        min_confidence=0.5,
+                                        user_text="save two links to /tmp/u.md")
+    assert args.get("path") is None
+    assert "content" not in args and missing == ["path", "content"]

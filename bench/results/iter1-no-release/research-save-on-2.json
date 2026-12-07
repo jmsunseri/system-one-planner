@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 67.5,
+  "turn_seconds": 60.85,
+  "model_turns": 10,
+  "tool_runs": 12,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 253340,
+  "output_tokens": 2498,
+  "cache_read_tokens": 243312,
+  "api_calls": 10,
+  "session_id": "local-a274b177f68fbd564da048406f2ecf9d6b2a81285a5ed6827f2f3a2ff3724054",
+  "planner_calls": 5,
+  "planner_usd": 0.01029892,
+  "outcome": {
+    "answer_chars": 463,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "  [NDC weighs initial capital for sovereign fund agency](https://www.taipeitimes.com/News/biz/archives/2026/12/04/2003868831) \u2014 Dec 4",
+    "",
+    "Both URLs were opened and their headlines confirmed on the live pages."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

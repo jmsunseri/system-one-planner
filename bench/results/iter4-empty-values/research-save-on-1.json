@@ -1,0 +1,30 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 49.1,
+  "turn_seconds": 42.22,
+  "model_turns": 12,
+  "tool_runs": 14,
+  "empty_writes": 4,
+  "exit_code": 0,
+  "input_tokens": 230971,
+  "output_tokens": 2702,
+  "cache_read_tokens": 217712,
+  "api_calls": 12,
+  "session_id": "local-990436a755f2e627f80f03d65c0176bdc3961ffa402daeedc4bc7355e317988d",
+  "planner_calls": 9,
+  "planner_usd": 0.00737092,
+  "outcome": {
+    "answer_chars": 226,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done. Two articles from this week (Dec 1 and Dec 2, 2026) are saved as markdown links in /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1/urls.md \u2014 I verified both URLs load and checked their published dates."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

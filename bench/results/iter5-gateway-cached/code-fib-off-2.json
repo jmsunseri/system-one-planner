@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 38.4,
+  "turn_seconds": 32.7,
+  "model_turns": 11,
+  "tool_runs": 10,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 235722,
+  "output_tokens": 2003,
+  "cache_read_tokens": 232124,
+  "api_calls": 11,
+  "session_id": "local-ba5c78eeb9b9c13ba8478c907700f075990f29e168448ab3c43b7823f40e7a5d",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1397,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "4 passed in 0.06s"
+  },
+  "stdout_tail": [
+    "============================== 4 passed in 0.08s ===============================",
+    "",
+    "Note: pytest wasn't present system-wide, so I created a local .venv and installed pytest 9.2.0 there; all runs used ./.venv/bin/python."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2"
+}

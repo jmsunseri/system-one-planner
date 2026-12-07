@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 30.0,
+  "turn_seconds": 23.1,
+  "model_turns": 6,
+  "tool_runs": 6,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 132830,
+  "output_tokens": 1209,
+  "cache_read_tokens": 128310,
+  "api_calls": 6,
+  "session_id": "local-7a394d241702a6b8e03b7258224e9a7879f64b0cc19c22f899acbeb9e09c09a1",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 427,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- Taiex posts 4th steepest daily fall amid U.S. chip export concerns \u2014 https://focustaiwan.tw/business/202612070013",
+    "- Hon Hai posts record November sales on strong cloud demand \u2014 https://focustaiwan.tw/business/202612050011"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

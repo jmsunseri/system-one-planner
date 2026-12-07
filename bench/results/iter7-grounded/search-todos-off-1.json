@@ -1,0 +1,28 @@
+{
+  "task": "search-todos",
+  "kind": "multi-argument tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 12.1,
+  "turn_seconds": 6.31,
+  "exit_code": 0,
+  "input_tokens": 40217,
+  "output_tokens": 190,
+  "cache_read_tokens": 22206,
+  "api_calls": 2,
+  "session_id": "local-a241c31aec3086c51ec53483fd784b6f11e090828ea800ba84bd12192438a938",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 249,
+    "says_two": true
+  },
+  "stdout_tail": [
+    "",
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1/searchme/a.py:1 \u2014 `# TODO: tighten this loop`",
+    "- /home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1/searchme/b.py:1 \u2014 `# TODO: delete me`"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/search-todos-off-1"
+}

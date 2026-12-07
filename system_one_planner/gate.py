@@ -1,12 +1,15 @@
-"""Per-turn authorisation for tool calls, so the renderer cannot pick a tool the planner did not choose.
+"""Per-turn authorisation for the tool calls the *planner* makes, and nothing else.
 
-Hermes sends the full tool list on the render path too — the cache-safe choice, because
-``tool_choice="none"`` rewrites tool history and busts the prompt cache
-(``agent/tool_history_as_text.py:32``). This gate is what makes "the LLM may not choose a tool" true
-without touching the request bytes.
+Hermes sends the full tool list on every frame — the cache-safe choice, because ``tool_choice="none"``
+rewrites tool history and busts the prompt cache (``agent/tool_history_as_text.py:32``). When the
+planner can fill a call itself it answers with that call and authorises exactly one execution of it;
+the gate is how the middleware knows an execution was the planner's rather than the model's.
 
-Only a turn the planner *claimed* is gated. A frame the planner fell through on (no key, wrong api
-mode, vendor failure) leaves the turn ungated, so stock Hermes keeps working.
+It used to do more: a claimed turn refused any tool the model chose, on the theory that a confident
+"no tool" should stop the model from inventing one. Every failure the benchmark found came from that
+refusal — a 27B opinion about whether work was finished, enforced against a model that could see the
+tool results. ``research-save`` spent four turns writing four-byte files because the refusal message
+told it to answer from results it did not have. The gate now never blocks: it only says yes.
 
 ``Gate`` implements ``__len__``, so a fresh instance is **falsy**. Callers must test ``is not None``,
 never truthiness — a truthiness check silently disabled the gate once, and the tests caught it.
@@ -17,12 +20,10 @@ from __future__ import annotations
 from collections import Counter
 from threading import Lock
 
-REFUSAL = "The planner did not choose a tool. Answer in prose from the results you already have."
-
 
 class Gate:
     def __init__(self) -> None:
-        self._refusals: dict[tuple[str, str], int] = {}
+        self._claimed: set[tuple[str, str]] = set()
         self._allowed: dict[tuple[str, str], Counter[str]] = {}
         self._lock = Lock()
 
@@ -31,17 +32,13 @@ class Gate:
         return (str(session_id or ""), str(turn_id or ""))
 
     def claim(self, session_id: str, turn_id: str) -> None:
-        """The planner owns this turn: from here, unauthorised calls are refused.
-
-        The refusal budget resets on every claim, so it is one per planner frame (iteration), not one
-        for the whole turn: a long turn must not permanently open the gate after a single stray call.
-        """
+        """The planner is answering this frame with a call of its own."""
         with self._lock:
-            self._refusals[self._key(session_id, turn_id)] = 0
+            self._claimed.add(self._key(session_id, turn_id))
 
     def claimed(self, session_id: str, turn_id: str) -> bool:
         with self._lock:
-            return self._key(session_id, turn_id) in self._refusals
+            return self._key(session_id, turn_id) in self._claimed
 
     def authorise(self, session_id: str, turn_id: str, tool_name: str) -> None:
         with self._lock:
@@ -56,17 +53,10 @@ class Gate:
             bucket[tool_name] -= 1
             return True
 
-    def refuse(self, session_id: str, turn_id: str) -> int:
-        """Count a refusal and return which one this is (1 = first)."""
-        with self._lock:
-            key = self._key(session_id, turn_id)
-            self._refusals[key] = self._refusals.get(key, 0) + 1
-            return self._refusals[key]
-
     def clear_turn(self, session_id: str, turn_id: str) -> None:
         with self._lock:
+            self._claimed.discard(self._key(session_id, turn_id))
             self._allowed.pop(self._key(session_id, turn_id), None)
-            self._refusals.pop(self._key(session_id, turn_id), None)
 
     def __len__(self) -> int:
         with self._lock:

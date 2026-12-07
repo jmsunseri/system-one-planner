@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 29.1,
+  "turn_seconds": 22.77,
+  "model_turns": 5,
+  "tool_runs": 4,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 107357,
+  "output_tokens": 2038,
+  "cache_read_tokens": 105678,
+  "api_calls": 5,
+  "session_id": "local-908053a30cd6f7f7a90b885c2659371dbef803ccfd659bf2f0aef1648d0801c9",
+  "planner_calls": 5,
+  "planner_usd": 0.0004137,
+  "outcome": {
+    "answer_chars": 1493,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "6 passed in 0.02s"
+  },
+  "stdout_tail": [
+    "    .venv/bin/python -m pytest",
+    "",
+    "The code is simple enough that I expect 6 passed, but that is an expectation, not a result, and I'm not going to present it as the pytest output you asked for. If you re-run me or nudge the session, I'll execute it and paste the real output."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2"
+}

@@ -1,0 +1,30 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 25.5,
+  "turn_seconds": 19.87,
+  "model_turns": 5,
+  "tool_runs": 6,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 103375,
+  "output_tokens": 1085,
+  "cache_read_tokens": 84352,
+  "api_calls": 5,
+  "session_id": "local-c3353310f2dae971cf53dcba083ada74f2f7acf3504200cffde606695bacdc72",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 395
+  },
+  "stdout_tail": [
+    "  GET ...?state=all                                          -> 0 items (no closed ones either)",
+    "",
+    "The repo has never had an issue filed, so there's no list to give."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-2"
+}

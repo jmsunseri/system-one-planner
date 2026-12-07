@@ -1,0 +1,30 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 20.7,
+  "turn_seconds": 14.79,
+  "model_turns": 5,
+  "tool_runs": 4,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 102308,
+  "output_tokens": 930,
+  "cache_read_tokens": 101084,
+  "api_calls": 5,
+  "session_id": "local-5940d316ac18528d638ef13e36494e14ee4649466c7e08f49b340dad1629a79d",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 381
+  },
+  "stdout_tail": [
+    "  GET /issues?state=all   -> []   (includes PRs)",
+    "",
+    "Checked unauthenticated against the GitHub REST API (gh CLI isn't logged in here), so this reflects the live state of the repo, not a cached or local view."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-2"
+}

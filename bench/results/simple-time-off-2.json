@@ -4,21 +4,26 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 10.7,
-  "turn_seconds": 5.0,
+  "seconds": 16.5,
+  "turn_seconds": 6.09,
+  "model_turns": 2,
+  "tool_runs": 1,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 39953,
-  "output_tokens": 82,
-  "cache_read_tokens": 39672,
+  "input_tokens": 328,
+  "output_tokens": 182,
+  "cache_read_tokens": 39744,
   "api_calls": 2,
-  "session_id": "local-8455bae3e95844519232269f39fd7bc9b6621b8ee7dd613c89f1f7769623819f",
+  "session_id": "local-8f1b6ecb38835da7dd93f5001d2b486b28d2658c8d0c012d9a0e7fdd02d3e6aa",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 47
+    "answer_chars": 588
   },
   "stdout_tail": [
-    "16:51:14 CST (UTC+08:00) on Monday, 2026-12-07."
+    "Session:        local-8f1b6ecb38835da7dd93f5001d2b486b28d2658c8d0c012d9a0e7fdd02d3e6aa",
+    "Duration:       9s",
+    "Messages:       4 (1 user, 2 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-time-off-2"

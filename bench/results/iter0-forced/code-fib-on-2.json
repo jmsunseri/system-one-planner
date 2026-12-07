@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 53.7,
+  "turn_seconds": 47.12,
+  "model_turns": 13,
+  "tool_runs": 12,
+  "empty_writes": 1,
+  "exit_code": 0,
+  "input_tokens": 262040,
+  "output_tokens": 2524,
+  "cache_read_tokens": 240380,
+  "api_calls": 13,
+  "session_id": "local-40ac9c5e42acff22e28cc081b6825d1158c2d8aadf9c61c890426d8f834f4f09",
+  "planner_calls": 7,
+  "planner_usd": 0.00649727,
+  "outcome": {
+    "answer_chars": 2204,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "7 passed in 0.02s"
+  },
+  "stdout_tail": [
+    "",
+    "\u26a0\ufe0f File-mutation verifier: 1 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.",
+    "  \u2022 `/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2/repo/pyproject.toml` \u2014 [write_file] Refusing to write '`/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2/repo/pyproject.toml`': candidate content fails .toml syntax validation (TOMLDecodeError: Expected n\u2026"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-2"
+}

@@ -4,21 +4,26 @@
   "arm": "on",
   "repeat": 2,
   "profile": "bench-on",
-  "seconds": 11.3,
-  "turn_seconds": 5.72,
+  "seconds": 14.9,
+  "turn_seconds": 4.33,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 19938,
-  "output_tokens": 176,
-  "cache_read_tokens": 19808,
+  "input_tokens": 129,
+  "output_tokens": 191,
+  "cache_read_tokens": 19828,
   "api_calls": 1,
-  "session_id": "local-98ba9a9ebf5758f82f5a6a8d6e219a624a46054e5a57fff24d5a523490498e68",
-  "planner_calls": 1,
-  "planner_usd": 5.221e-05,
+  "session_id": "local-acc867c8f3919a7f695df2c2bcf15abfcdccf0d98a0123567b0d2cee429ff27c",
+  "planner_calls": 2,
+  "planner_usd": 0.00011874,
   "outcome": {
-    "answer_chars": 398
+    "answer_chars": 889
   },
   "stdout_tail": [
-    "A decision model represents beliefs about the state of the world (which is never directly observed), the actions available, and the payoffs of outcomes, so it can compute which action maximizes expected utility under uncertainty. A language model is a probability distribution over token sequences learned by compressing a text corpus, which predicts what comes next rather than what is best to do."
+    "Session:        local-acc867c8f3919a7f695df2c2bcf15abfcdccf0d98a0123567b0d2cee429ff27c",
+    "Duration:       7s",
+    "Messages:       2 (1 user, 0 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-2"

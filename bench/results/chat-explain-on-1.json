@@ -4,21 +4,26 @@
   "arm": "on",
   "repeat": 1,
   "profile": "bench-on",
-  "seconds": 12.1,
-  "turn_seconds": 5.12,
+  "seconds": 12.6,
+  "turn_seconds": 4.24,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 19938,
-  "output_tokens": 189,
-  "cache_read_tokens": 5320,
+  "input_tokens": 155,
+  "output_tokens": 106,
+  "cache_read_tokens": 19802,
   "api_calls": 1,
-  "session_id": "local-74a07d38f850f747c7b757b912c7c303607edb16f4ee8dc08b3d02c758addbd9",
-  "planner_calls": 1,
-  "planner_usd": 5.221e-05,
+  "session_id": "local-2751e0e7e9e3939004d51aaa126892be3f17772bc5802192bb69745a98dc2d1e",
+  "planner_calls": 2,
+  "planner_usd": 0.00011597,
   "outcome": {
-    "answer_chars": 537
+    "answer_chars": 1006
   },
   "stdout_tail": [
-    "A decision model explicitly represents the structure of a choice problem \u2014 states, actions, outcomes, and preferences \u2014 and derives an answer by inference over that structure, so its output is a computed optimum traceable to stated assumptions. A language model instead predicts the next token from statistical patterns learned over text, producing fluent output without any explicit model of the situation, so it can sound like it reasoned about a decision while having no mechanism that guarantees the answer follows from the premises."
+    "Session:        local-2751e0e7e9e3939004d51aaa126892be3f17772bc5802192bb69745a98dc2d1e",
+    "Duration:       6s",
+    "Messages:       2 (1 user, 0 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-1"

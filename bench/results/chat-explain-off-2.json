@@ -4,21 +4,26 @@
   "arm": "off",
   "repeat": 2,
   "profile": "bench-off",
-  "seconds": 10.9,
-  "turn_seconds": 5.5,
+  "seconds": 13.6,
+  "turn_seconds": 2.93,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 19938,
-  "output_tokens": 175,
-  "cache_read_tokens": 19808,
+  "input_tokens": 130,
+  "output_tokens": 174,
+  "cache_read_tokens": 19814,
   "api_calls": 1,
-  "session_id": "local-774e7869135ae06444d7d635068e72b2b6527165ee7026407f2fcc392d0732b2",
+  "session_id": "local-9f7684cbff9292de8245f8849bfdac91e8c2bf075eb97ba4ab4493832fd7191a",
   "planner_calls": 0,
   "planner_usd": 0,
   "outcome": {
-    "answer_chars": 504
+    "answer_chars": 978
   },
   "stdout_tail": [
-    "A decision model is a compact, typed representation of a choice problem \u2014 states, available actions, probabilities, and payoffs \u2014 that is evaluated by solving for the action with the best expected outcome, so it is transparent, auditable, and deterministic given its inputs. A language model is a large statistical predictor trained on text that maps a context to a probability distribution over the next token, producing fluent language without any built-in notion of actions, utilities, or correctness."
+    "Session:        local-9f7684cbff9292de8245f8849bfdac91e8c2bf075eb97ba4ab4493832fd7191a",
+    "Duration:       7s",
+    "Messages:       2 (1 user, 0 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-off-2"

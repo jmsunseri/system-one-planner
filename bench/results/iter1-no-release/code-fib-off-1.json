@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 41.8,
+  "turn_seconds": 35.56,
+  "model_turns": 10,
+  "tool_runs": 9,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 215608,
+  "output_tokens": 1949,
+  "cache_read_tokens": 212184,
+  "api_calls": 10,
+  "session_id": "local-cdf36b2860719a6c8a592d3fffa2ca66c07fbd4a67f4deef7c63a077999f2e3e",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1703,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "5 passed in 0.06s"
+  },
+  "stdout_tail": [
+    "```",
+    "",
+    "The five tests are the three required cases (n=0, 1, 10), a negative-input guard, and one that shells out to `python -m fibcli 10` and asserts stdout is `55` \u2014 so the module entrypoint itself is covered by the suite, not just by the manual run."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-1"
+}

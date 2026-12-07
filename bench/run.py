@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
 import shutil
 import subprocess
@@ -37,6 +38,78 @@ def ledger_rows(profile: str) -> list[str]:
 
     with sqlite3.connect(db) as conn:
         return [f"{tag}:{usd:.8f}" for tag, usd in conn.execute("SELECT tag, usd FROM spend ORDER BY id")]
+
+
+def session_row(profile: str, started_after: float) -> tuple[str | None, dict]:
+    """The session this run created, and what it cost, straight from the store.
+
+    ``hermes -z`` hands the prompt to the running gateway, which keeps the plugin code it loaded when
+    it started — every run measured the daemon, not the working tree. ``hermes chat -q ... --oneshot``
+    runs in this process and loads the plugin from disk, so the harness drives that and reads the
+    numbers back from ``sessions``.
+    """
+    for base in (Path.home() / ".hermes" / "profiles" / profile, Path.home() / ".hermes"):
+        db = base / "state.db"
+        if not db.exists():
+            continue
+        try:
+            with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+                row = conn.execute(
+                    "SELECT id, input_tokens, output_tokens, cache_read_tokens, api_call_count "
+                    "FROM sessions WHERE started_at >= ? ORDER BY started_at DESC LIMIT 1",
+                    (started_after - 2,),
+                ).fetchone()
+        except sqlite3.Error:
+            continue
+        if row:
+            return row[0], {
+                "input_tokens": row[1],
+                "output_tokens": row[2],
+                "cache_read_tokens": row[3],
+                "api_calls": row[4],
+            }
+    return None, {}
+
+
+def session_stats(profile: str, session_id: str | None) -> dict:
+    """What the turn actually did, from the session store: span, model turns, tool runs, botched writes.
+
+    A turn that ends with the right answer can still have taken three times the steps to get there.
+    Counting them is how the suite catches a planner that makes the model flail instead of think.
+    """
+    blank: dict = {"turn_seconds": None, "model_turns": None, "tool_runs": None, "empty_writes": None}
+    if not session_id:
+        return blank
+    for base in (Path.home() / ".hermes" / "profiles" / profile, Path.home() / ".hermes"):
+        db = base / "state.db"
+        if not db.exists():
+            continue
+        try:
+            with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+                rows = conn.execute(
+                    "SELECT role, tool_name, timestamp, coalesce(content, '') FROM messages "
+                    "WHERE session_id = ? ORDER BY timestamp",
+                    (session_id,),
+                ).fetchall()
+        except sqlite3.Error:
+            continue
+        if not rows:
+            return blank
+        stamps = [float(r[2]) for r in rows if r[2]]
+        empty = 0
+        for role, tool_name, _ts, content in rows:
+            if role != "tool" or tool_name != "write_file":
+                continue
+            match = re.search(r'"bytes_written"\s*:\s*(\d+)', content)
+            if match and int(match.group(1)) <= 8:
+                empty += 1
+        return {
+            "turn_seconds": round(max(stamps) - min(stamps), 2) if stamps else None,
+            "model_turns": sum(1 for r in rows if r[0] == "assistant"),
+            "tool_runs": sum(1 for r in rows if r[0] == "tool"),
+            "empty_writes": empty,
+        }
+    return blank
 
 
 def turn_span(profile: str, session_id: str | None) -> float | None:
@@ -121,17 +194,17 @@ def main() -> int:
         shutil.rmtree(workdir)
     workdir.mkdir(parents=True)
 
-    usage_path = workdir / "usage.json"
     setup(args.task, workdir)
     prompt = task["prompt"].format(dir=str(workdir))
     before = ledger_rows(profile)
-    started = time.monotonic()
+    started = time.time()
+    tick = time.monotonic()
     run = subprocess.run(
-        [HERMES, "--usage-file", str(usage_path), "-p", profile, "-z", prompt],
+        [HERMES, "-p", profile, "chat", "-q", prompt, "--oneshot"],
         capture_output=True, text=True, timeout=int(os.environ.get("S1P_BENCH_TIMEOUT", "900")),
     )
-    seconds = round(time.monotonic() - started, 1)
-    usage = json.loads(usage_path.read_text()) if usage_path.exists() else {}
+    seconds = round(time.monotonic() - tick, 1)
+    session_id, usage = session_row(profile, started)
     after = ledger_rows(profile)
 
     record = {
@@ -141,13 +214,13 @@ def main() -> int:
         "repeat": args.repeat,
         "profile": profile,
         "seconds": seconds,
-        "turn_seconds": turn_span(profile, usage.get("session_id")),
+        **session_stats(profile, session_id),
         "exit_code": run.returncode,
         "input_tokens": usage.get("input_tokens"),
         "output_tokens": usage.get("output_tokens"),
         "cache_read_tokens": usage.get("cache_read_tokens"),
         "api_calls": usage.get("api_calls"),
-        "session_id": usage.get("session_id"),
+        "session_id": session_id,
         "planner_calls": len(after) - len(before),
         "planner_usd": round(
             sum(float(row.split(":")[1]) for row in after[len(before):]), 8

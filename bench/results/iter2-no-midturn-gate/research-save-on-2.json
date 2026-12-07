@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 76.2,
+  "turn_seconds": 69.44,
+  "model_turns": 13,
+  "tool_runs": 18,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 410842,
+  "output_tokens": 4932,
+  "cache_read_tokens": 389808,
+  "api_calls": 13,
+  "session_id": "local-bcc93fed74529ac25d5fe014b303427ec63b200059e628b8270f8563774966b3",
+  "planner_calls": 4,
+  "planner_usd": 0.00922086,
+  "outcome": {
+    "answer_chars": 381,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Focus Taiwan/CNA (2026-12-05): FX reserves fall for a third straight month after central bank intervention",
+    "",
+    "Both URLs were opened in the browser and the headline/date confirmed on-page."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

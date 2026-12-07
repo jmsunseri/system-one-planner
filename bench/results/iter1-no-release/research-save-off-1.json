@@ -1,0 +1,30 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 24.9,
+  "turn_seconds": 18.41,
+  "model_turns": 5,
+  "tool_runs": 6,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 112325,
+  "output_tokens": 937,
+  "cache_read_tokens": 107136,
+  "api_calls": 5,
+  "session_id": "local-f423736d871074eb7cbe2f2aa03c3badafa4fd9ed851e53b95e0c6eba286df2d",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 207,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "Done \u2014 saved to /home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1/urls.md with two Focus Taiwan articles dated 12/05/2026 (Hon Hai record November sales; forex reserves down a third month)."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-1"
+}

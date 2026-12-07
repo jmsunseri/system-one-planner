@@ -75,19 +75,13 @@ def test_the_extract_path_never_calls_the_model():
     assert before == after
 
 
-def test_the_creative_path_changes_only_tool_choice_when_one_tool_is_offered():
+def test_the_creative_path_passes_the_request_through_unchanged():
+    """The creative window used to narrow tools and force tool_choice; that made the model write empty
+    files before it had anything to say. Nothing is enforced when the planner cannot fill the call."""
     seen, before, after = drive(build("write_file", {"content": {"value": None, "p_null": 0.9}}),
                                 request("write a script"))
-    forced = seen[0]
-    assert forced["tool_choice"]["function"]["name"] == "write_file"
-    strip = lambda req: json.dumps({k: v for k, v in req.items() if k != "tool_choice"}, sort_keys=True)
-    # tools is narrowed to the chosen tool as the documented fallback; messages and model never change
-    assert forced["messages"] == json.loads(before)["messages"]
-    assert forced["model"] == json.loads(before)["model"]
-    assert strip(forced) != before  # the narrowing is the one visible cost
-    assert [tool["function"]["name"] for tool in forced["tools"]] == ["write_file"]
-    assert before == after
-
+    assert json.dumps(seen[0], sort_keys=True) == before == after
+    assert "tool_choice" not in seen[0]
 
 def test_no_path_mutates_the_incoming_request():
     for tool, answers in (("time", {"zone": {"value": "Taipei", "p_null": 1e-6, "confidence": 0.9}}),

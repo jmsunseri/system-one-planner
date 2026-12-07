@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 55.3,
+  "turn_seconds": 48.78,
+  "model_turns": 14,
+  "tool_runs": 13,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 323906,
+  "output_tokens": 4327,
+  "cache_read_tokens": 315042,
+  "api_calls": 14,
+  "session_id": "local-03ba99e5ac11f10b29f9ef1a0a22f04f9b4cdd755a2c8e51cd029d87d366e21e",
+  "planner_calls": 6,
+  "planner_usd": 0.00046763,
+  "outcome": {
+    "answer_chars": 479,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- [Hon Hai posts record November sales on strong cloud demand](https://focustaiwan.tw/business/202612050011) \u2014 Focus Taiwan, 2026-12-05",
+    "",
+    "Both fetched live from the publishers' business sections; titles, dates and URLs confirmed against each article page."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

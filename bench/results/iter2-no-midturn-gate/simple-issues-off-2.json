@@ -1,0 +1,30 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 29.0,
+  "turn_seconds": 22.81,
+  "model_turns": 6,
+  "tool_runs": 5,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 125312,
+  "output_tokens": 1332,
+  "cache_read_tokens": 123066,
+  "api_calls": 6,
+  "session_id": "local-484994a08c72d577c83cc8deb58af2be551b94b8e0eb99d7ae2ead9660df2b77",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 390
+  },
+  "stdout_tail": [
+    "None. `jmsunseri/system-one-planner` has zero open issues \u2014 and zero closed ones too, so its issue tracker has never been used.",
+    "",
+    "Verified two ways: the GitHub issues UI (state:open \u2192 \"0 (0)\") and the REST API (`/repos/jmsunseri/system-one-planner` \u2192 `private: false`, `open_issues_count: 0`; `/issues?state=open` \u2192 empty array). The repo is public, so this was readable without credentials."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-2"
+}

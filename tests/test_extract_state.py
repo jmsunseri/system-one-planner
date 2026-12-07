@@ -13,10 +13,11 @@ from system_one_planner.state import extract_state, wire_state
 CONFIG = {"extraction_account_id": "acct", "extract_state_chars": 240}
 SECRETS = {"SYSTEM_ONE_API_KEY": "sk", "CLOUDFLARE_API_TOKEN": "cf"}
 TOOLS = [{"type": "function", "function": {
-    "name": "write_file", "description": "Write a file.",
+    "name": "search", "description": "Search.",
     "parameters": {"type": "object",
-                   "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
-                   "required": ["path", "content"]}}}]
+                   "properties": {"limit": {"type": "integer"},
+                                  "sort": {"type": "string", "enum": ["new", "old"]}},
+                   "required": ["limit", "sort"]}}}]
 
 
 def cfg():
@@ -56,21 +57,21 @@ def test_the_planner_hands_the_extractor_the_compact_state():
 
     def extract(state, fields, settings, reference_date):
         seen["state"] = state
-        return {"answers": {"path": {"type": "text", "value": "/tmp/a", "p_null": 1e-6,
-                                     "confidence": 0.99, "span": None},
-                             "content": {"type": "text", "value": "hi", "p_null": 1e-6,
-                                         "confidence": 0.99, "span": None}}}
+        return {"answers": {"limit": {"type": "number", "value": 3, "p_null": 1e-6,
+                                      "confidence": 0.99, "span": None},
+                             "sort": {"type": "choice", "choice": "new", "p_null": 1e-6,
+                                      "confidence": 0.99, "span": None}}}
 
     def decide(state, criteria, cfg):
         return {"answers": {"needs_tool": {"type": "noul", "noul": 0.97},
-                            "tool": {"type": "choice", "choice": "write_file", "confidence": 0.95}}}
+                            "tool": {"type": "choice", "choice": "search", "confidence": 0.95}}}
 
     request = {
         "model": "gpt-x",
         "messages": [
-            {"role": "user", "content": "write hi to /tmp/a"},
+            {"role": "user", "content": "list three new items"},
             {"role": "assistant", "content": None, "tool_calls": [
-                {"id": "c1", "type": "function", "function": {"name": "write_file", "arguments": "{}"}}]},
+                {"id": "c1", "type": "function", "function": {"name": "search", "arguments": "{}"}}]},
             {"role": "tool", "tool_call_id": "c1", "content": "z" * 5000},
         ],
         "tools": copy.deepcopy(TOOLS),
@@ -79,7 +80,7 @@ def test_the_planner_hands_the_extractor_the_compact_state():
                        decide_fn=decide, extract_fn=extract)
     planner.on_llm_execution(request, lambda req: "downstream",
                              **{"api_mode": PLANNER_API_MODE, "session_id": "s", "turn_id": "t"})
-    assert "write hi to /tmp/a" in seen["state"]
+    assert "list three new items" in seen["state"]
     assert len(seen["state"]) <= CONFIG["extract_state_chars"] + len(" …[cut]")
 
 

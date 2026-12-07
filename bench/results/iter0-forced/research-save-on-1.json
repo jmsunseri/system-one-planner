@@ -1,0 +1,31 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 32.3,
+  "turn_seconds": 25.76,
+  "model_turns": 6,
+  "tool_runs": 5,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 123424,
+  "output_tokens": 1339,
+  "cache_read_tokens": 104102,
+  "api_calls": 6,
+  "session_id": "local-25bd074a59b4c226298cf56eb0c01a5b2f6a4b70d0ecf89fea0919bd659298cc",
+  "planner_calls": 6,
+  "planner_usd": 0.00035511,
+  "outcome": {
+    "answer_chars": 1256,
+    "artifact": false
+  },
+  "stdout_tail": [
+    "- No web search, page fetch, shell, or file I/O is functioning; I can't even verify the target directory exists.",
+    "",
+    "What would unblock it: retry the session once the tool bridge recovers (the error looks like a model/router misroute \u2014 the \"planner\" is responding in place of the tools rather than the tools failing), then re-run this request. Once any one tool returns real output, the task is a two-minute job: pull this week's Taiwan business/economy headlines from a source like Focus Taiwan or Reuters, and write the two links."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-1"
+}

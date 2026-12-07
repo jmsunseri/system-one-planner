@@ -1,0 +1,28 @@
+{
+  "task": "chat-explain",
+  "kind": "no tool",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 11.0,
+  "turn_seconds": 5.42,
+  "model_turns": 1,
+  "tool_runs": 0,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 19957,
+  "output_tokens": 180,
+  "cache_read_tokens": 19828,
+  "api_calls": 1,
+  "session_id": "local-665f641a784f8c6feceddbe5137bb799860bb965c291c38d65945694bf3c0a46",
+  "planner_calls": 1,
+  "planner_usd": 5.221e-05,
+  "outcome": {
+    "answer_chars": 561
+  },
+  "stdout_tail": [
+    "A decision model represents a problem explicitly \u2014 the relevant states, the available actions, how actions map to outcomes, and how outcomes are valued \u2014 so it can evaluate options by structured inference and reach a choice whose reasoning is inspectable. A language model instead predicts the next token from patterns learned over text, which gives it enormous breadth of expression and world knowledge but no built-in notion of state, action, or payoff, so any \"decision\" it appears to make is an emergent property of its output rather than a computed result."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/chat-explain-on-2"
+}

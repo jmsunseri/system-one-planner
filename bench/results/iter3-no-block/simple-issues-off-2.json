@@ -1,0 +1,28 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 18.5,
+  "turn_seconds": 12.71,
+  "model_turns": 4,
+  "tool_runs": 3,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 81225,
+  "output_tokens": 643,
+  "cache_read_tokens": 80390,
+  "api_calls": 4,
+  "session_id": "local-c67a818aee4741d88afb2077341a09d87ff602916e22830e8dd637fce2fd41ca",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 218
+  },
+  "stdout_tail": [
+    "No open issues. The repo is public, issues are enabled, and `open_issues_count` is 0 \u2014 the issues endpoint returns an empty list for both open and all states (so no open PRs either, since those count in that endpoint)."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-2"
+}

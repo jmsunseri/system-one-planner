@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 37.4,
+  "turn_seconds": 30.99,
+  "model_turns": 6,
+  "tool_runs": 10,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 132535,
+  "output_tokens": 2813,
+  "cache_read_tokens": 129730,
+  "api_calls": 6,
+  "session_id": "local-6de251fc86233e4c86023f50a54c35235dc6d35788ffa85973d1c08f26cbeb83",
+  "planner_calls": 2,
+  "planner_usd": 0.00013045,
+  "outcome": {
+    "answer_chars": 1477,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "3 passed in 0.01s"
+  },
+  "stdout_tail": [
+    "============================== 3 passed in 0.02s ===============================",
+    "",
+    "Note: run it with `.venv/bin/python -m pytest` (or activate the venv) \u2014 system python3 has no pytest."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-on-1"
+}

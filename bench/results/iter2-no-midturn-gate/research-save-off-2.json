@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 49.9,
+  "turn_seconds": 43.51,
+  "model_turns": 14,
+  "tool_runs": 14,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 330017,
+  "output_tokens": 2646,
+  "cache_read_tokens": 323384,
+  "api_calls": 14,
+  "session_id": "local-fa3ca5eb0f97e8ad774993313787d92eb104c0847f8fae71747cfee644500e46",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 349,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "",
+    "- \"Forex reserves fall again on intervention\" \u2014 Taipei Times",
+    "- \"Taiex posts 4th steepest daily fall amid U.S. chip export concerns\" \u2014 Focus Taiwan"
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-off-2"
+}

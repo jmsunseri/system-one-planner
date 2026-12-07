@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 2,
+  "profile": "bench-off",
+  "seconds": 32.1,
+  "turn_seconds": 25.68,
+  "model_turns": 5,
+  "tool_runs": 9,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 106147,
+  "output_tokens": 2054,
+  "cache_read_tokens": 85204,
+  "api_calls": 5,
+  "session_id": "local-75bfda52adfd8d8670707cbed6af6ed90ecea9e3db91cc20c562ec6b6ee17503",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1641,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "6 passed in 0.06s"
+  },
+  "stdout_tail": [
+    "  ============================== 6 passed in 0.09s ===============================",
+    "",
+    "CLI verified directly: `python -m fibcli 10` \u2192 55, `0` \u2192 0, `1` \u2192 1. Run it with `.venv/bin/python -m pytest` from that directory."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-2"
+}

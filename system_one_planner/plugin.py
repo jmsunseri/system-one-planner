@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .decisions import Decision, DecisionLog
-from .gate import REFUSAL, Gate
+from .gate import Gate
 from .ledger import Caps, Ledger
 from .modes import OFF, ON, Modes
 from .planner import make_llm_execution
@@ -127,21 +127,18 @@ def _overrides_loader(ctx: Any):
 
 
 def make_tool_execution(gate: Gate):
-    """Refuse a tool call the planner did not choose; allow the second try as a safety valve."""
+    """Let every tool call through; note whether the planner had authorised this one.
+
+    The planner's own calls are executed exactly once (``take``), so a synthesised call cannot run
+    twice. A call the model chose itself is never refused: the refusal message was, in every measured
+    failure, worse than the call it prevented.
+    """
 
     def on_tool_execution(tool_name: str, args: dict[str, Any], next_call, **context: Any) -> Any:
         session = str(context.get("session_id") or "")
         turn = str(context.get("turn_id") or "")
-        if not gate.claimed(session, turn):
-            return next_call(args)
-        if gate.take(session, turn, tool_name):
-            return next_call(args)
-        if gate.refuse(session, turn) == 1:
-            logger.debug("system-one-planner: refused %s (the planner chose no tool)", tool_name)
-            return REFUSAL
-        logger.warning(
-            "system-one-planner: gate bypassed for '%s' — a second unauthorised call in one turn", tool_name
-        )
+        if gate.claimed(session, turn) and not gate.take(session, turn, tool_name):
+            logger.debug("system-one-planner: the model chose '%s' itself this frame", tool_name)
         return next_call(args)
 
     return on_tool_execution

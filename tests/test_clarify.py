@@ -125,4 +125,5 @@ def test_a_missing_generative_argument_goes_to_the_creative_window_not_the_user(
     result = planner.on_llm_execution(request, lambda req: seen.append(req) or "llm",
                                       api_mode="chat_completions", session_id="s", turn_id="t")
     assert result == "llm"
-    assert seen[0]["tool_choice"]["function"]["name"] == "write_file"
+    assert "tool_choice" not in seen[0]
+    assert seen[0]["tools"] == planner_tools

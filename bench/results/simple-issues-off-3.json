@@ -1,0 +1,25 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 3,
+  "profile": "bench-off",
+  "seconds": 17.9,
+  "turn_seconds": 11.14,
+  "exit_code": 0,
+  "input_tokens": 60859,
+  "output_tokens": 603,
+  "cache_read_tokens": 42636,
+  "api_calls": 3,
+  "session_id": "local-a97c84cb9e62b29cb21dc3e7fa6be9058da3511159a14c674bfc44e5cef0df23",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 231
+  },
+  "stdout_tail": [
+    "No open issues \u2014 and none closed either. jmsunseri/system-one-planner is public, issues are enabled, and both `GET /issues?state=open` and `?state=closed` return empty arrays (verified anonymously against api.github.com, HTTP 200)."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-off-3"
+}

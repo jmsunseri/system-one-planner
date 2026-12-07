@@ -125,6 +125,10 @@ def worth_extracting(plan: ToolPlan) -> bool:
     """
     if not plan.fields:
         return False
+    if any(name in plan.generative for name in plan.required):
+        # A required payload is the model's, so the call can never be synthesised: paying the extractor
+        # to fill the other half buys nothing, and $0.011 a run was exactly that on the research task.
+        return False
     if len(plan.required) > 1:
         return True
     if not plan.required:

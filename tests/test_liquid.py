@@ -191,5 +191,5 @@ def test_the_planner_hands_unsupported_arguments_to_the_llm():
     result = planner.on_llm_execution(request, lambda req: seen.append(req) or "llm",
                                       api_mode="chat_completions", session_id="s", turn_id="t")
     assert result == "llm"
-    assert seen[0]["tool_choice"]["function"]["name"] == "tag_files"
+    assert "tool_choice" not in seen[0]
     assert "liquid cannot fill tags" in log.recent("s")[0].note

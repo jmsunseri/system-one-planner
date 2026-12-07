@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 2,
+  "profile": "bench-on",
+  "seconds": 31.1,
+  "turn_seconds": 25.3,
+  "model_turns": 6,
+  "tool_runs": 7,
+  "empty_writes": 1,
+  "exit_code": 0,
+  "input_tokens": 111625,
+  "output_tokens": 1428,
+  "cache_read_tokens": 107378,
+  "api_calls": 6,
+  "session_id": "local-1959e4174b4db4616e8e6feb7521c932c3f97e87191903761674bc9860f086a0",
+  "planner_calls": 7,
+  "planner_usd": 0.00800385,
+  "outcome": {
+    "answer_chars": 493,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2/urls.md",
+    "",
+    "One caveat worth flagging: my fetch/extract calls kept getting short-circuited by the runtime (\"planner did not choose a tool\"), so I could not open the article pages to confirm publication dates myself. Both were selected from search results: The Hindu piece is dated Dec 6, 2026 in its snippet, and the Investing.com piece is described as Monday's market move. Treat the dates as snippet-level, not verified."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-2"
+}

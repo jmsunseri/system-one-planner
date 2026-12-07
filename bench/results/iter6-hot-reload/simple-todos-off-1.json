@@ -1,0 +1,27 @@
+{
+  "task": "simple-todos",
+  "kind": "single-argument tool",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 20.0,
+  "turn_seconds": 14.33,
+  "exit_code": 0,
+  "input_tokens": 85982,
+  "output_tokens": 1446,
+  "cache_read_tokens": 83068,
+  "api_calls": 4,
+  "session_id": "local-43f8e3bb56d54837077982ef0c256e2b5aa040ba7750627d2d77f5c2819c33b3",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1017
+  },
+  "stdout_tail": [
+    "- Comment-form grep for FIXME/XXX/HACK \u2192 exit 1, no matches.",
+    "",
+    "So if you're hunting cleanup targets: there is nothing to remove. If you wanted the raw grep count, it's 20."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-todos-off-1"
+}

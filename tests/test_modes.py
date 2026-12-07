@@ -265,15 +265,16 @@ def test_a_tool_the_planner_was_not_offered_leaves_the_model_free():
     assert gate.claimed("s1", "t1") is False
 
 
-def test_a_confident_no_tool_decides_still_gates_the_turn():
+def test_a_confident_no_tool_verdict_still_leaves_the_model_free():
+    """It is an opinion about finishing, and enforcing it cost more than it saved."""
     from system_one_planner.gate import Gate
 
     gate = Gate()
     planner(gate=gate, decide_fn=clef("time", noul=0.02)).on_llm_execution(request("hello"), Next(), **CTX)
-    assert gate.claimed("s1", "t1") is True
+    assert gate.claimed("s1", "t1") is False
     allow = make_tool_execution(gate)
-    assert "did not choose" in allow("terminal", {"command": "ls"}, lambda args: "ran",
-                                     **{"session_id": "s1", "turn_id": "t1"})
+    assert allow("terminal", {"command": "ls"}, lambda args: "ran",
+                 **{"session_id": "s1", "turn_id": "t1"}) == "ran"
 
 
 def test_a_vendor_failure_mid_plan_releases_the_claim():

@@ -257,6 +257,24 @@ Read these before writing code; each one changes a design choice.
     `bench/run.py` records both `seconds` and `turn_seconds` (first message to last, from
     `state.db`), and the published table uses the turn.
 
+23. **The planner never writes text.** A generative field is not taken from the extractor even when
+    clairic quotes it: the prompt "save the links, then say done" produced `write_file` with
+    `content="done"`, grounded in the request and wrong, and the planner wrote a 4-byte file three
+    times while the model never ran. Text the user did not dictate is the model's. Grounding a
+    generative value in the user's own words was tried first and is not enough — the words are
+    there, the meaning is not.
+
+24. **A plan the model must finish is not worth extracting.** If any required field is generative the
+    call can never be synthesised, so filling the rest buys nothing and is discarded on the way to
+    the creative window. Skipping the extractor there took the research task from $0.011 a run to
+    $0.0003 and removed the last empty writes.
+
+25. **A copied plugin file is not a deployed plugin.** The gateway keeps the module it loaded;
+    `plugins disable <name>` then `plugins enable <name>` is what hot-reloads it. Six iterations of
+    benchmark numbers were the 16:40 build because only the files were replaced — every fix looked
+    ineffective, and the "stale refusal string" that survived a grep of the whole tree was the old
+    module still answering.
+
 
 ---
 

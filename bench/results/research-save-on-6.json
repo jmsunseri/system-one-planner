@@ -1,0 +1,32 @@
+{
+  "task": "research-save",
+  "kind": "web research",
+  "arm": "on",
+  "repeat": 6,
+  "profile": "bench-on",
+  "seconds": 52.0,
+  "turn_seconds": 44.78,
+  "model_turns": 11,
+  "tool_runs": 15,
+  "empty_writes": 3,
+  "exit_code": 0,
+  "input_tokens": 289903,
+  "output_tokens": 3130,
+  "cache_read_tokens": 255660,
+  "api_calls": 11,
+  "session_id": "local-eccbc1f4e56b8453bfb0313ac84779e501a8d830ee5f8be750fc8886e4299eea",
+  "planner_calls": 9,
+  "planner_usd": 0.0067664,
+  "outcome": {
+    "answer_chars": 303,
+    "artifact": true,
+    "links": 2
+  },
+  "stdout_tail": [
+    "- Taiwan mulling tighter export controls for chips (Taipei Times, Dec 7, 2026)",
+    "",
+    "Both URLs were opened in a browser and confirmed to serve those headlines."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/research-save-on-6"
+}

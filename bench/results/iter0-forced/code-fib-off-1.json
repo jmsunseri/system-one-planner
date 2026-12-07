@@ -1,0 +1,33 @@
+{
+  "task": "code-fib",
+  "kind": "coding",
+  "arm": "off",
+  "repeat": 1,
+  "profile": "bench-off",
+  "seconds": 34.8,
+  "turn_seconds": 28.75,
+  "model_turns": 6,
+  "tool_runs": 9,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 130735,
+  "output_tokens": 2258,
+  "cache_read_tokens": 110628,
+  "api_calls": 6,
+  "session_id": "local-c31b524d75c0ab2e3d07f402f9044e9d1c21de122e2a409725ab66f56ccb73b0",
+  "planner_calls": 0,
+  "planner_usd": 0,
+  "outcome": {
+    "answer_chars": 1275,
+    "artifact": true,
+    "tests_pass": true,
+    "tests_tail": "8 passed in 0.07s"
+  },
+  "stdout_tail": [
+    "    ============================== 8 passed in 0.11s ===============================",
+    "",
+    "All 8 passed on the first run; no code changes were needed. Run it yourself with `.venv/bin/python -m pytest` from that directory."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/code-fib-off-1"
+}

@@ -64,7 +64,7 @@ def test_a_clock_question_resolves_without_the_llm():
 def test_a_script_request_opens_the_creative_window():
     out, seen = drive(planner(), "write a python script that lists the ten largest files here")
     assert out == "llm"
-    assert seen[0]["tool_choice"]["function"]["name"] == "terminal"
+    assert "tool_choice" not in seen[0]
 
 
 @pytest.mark.integration

@@ -1,0 +1,30 @@
+{
+  "task": "simple-issues",
+  "kind": "single-argument tool",
+  "arm": "on",
+  "repeat": 1,
+  "profile": "bench-on",
+  "seconds": 19.0,
+  "turn_seconds": 12.94,
+  "model_turns": 3,
+  "tool_runs": 2,
+  "empty_writes": 0,
+  "exit_code": 0,
+  "input_tokens": 60479,
+  "output_tokens": 400,
+  "cache_read_tokens": 59786,
+  "api_calls": 3,
+  "session_id": "local-38175cde6a668dc50577d3cf3e91f1fa5f1ac1ef94a1172e129b96b006c66b48",
+  "planner_calls": 3,
+  "planner_usd": 0.0001622,
+  "outcome": {
+    "answer_chars": 306
+  },
+  "stdout_tail": [
+    "No open issues. `open_issues_count` is 0 and the issues API returns an empty list for jmsunseri/system-one-planner (issues are enabled on the repo, so it's genuinely zero, not a disabled tracker).",
+    "",
+    "Note: PRs also count toward `open_issues_count` on GitHub, so this means zero open issues and zero open PRs."
+  ],
+  "stderr_tail": [],
+  "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-1"
+}

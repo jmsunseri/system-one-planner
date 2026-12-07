@@ -4,23 +4,26 @@
   "arm": "on",
   "repeat": 1,
   "profile": "bench-on",
-  "seconds": 23.2,
-  "turn_seconds": 16.85,
+  "seconds": 23.5,
+  "turn_seconds": 14.39,
+  "model_turns": 3,
+  "tool_runs": 2,
+  "empty_writes": 0,
   "exit_code": 0,
-  "input_tokens": 81373,
-  "output_tokens": 671,
-  "cache_read_tokens": 80144,
-  "api_calls": 4,
-  "session_id": "local-0694ee11a4a1a51c6de98a771d42af067d66a2def10aa53f3bc0ad9bff6da7df",
-  "planner_calls": 4,
-  "planner_usd": 0.00023057,
+  "input_tokens": 525,
+  "output_tokens": 524,
+  "cache_read_tokens": 60168,
+  "api_calls": 3,
+  "session_id": "local-4029faa14ad99f656e386b9c1b06365802cf3d2bb4f85ac55841acf2e1083d71",
+  "planner_calls": 3,
+  "planner_usd": 0.00016195,
   "outcome": {
-    "answer_chars": 269
+    "answer_chars": 1343
   },
   "stdout_tail": [
-    "There are none. `jmsunseri/system-one-planner` is public and shows `open_issues_count: 0` \u2014 zero open issues (and zero issues of any state, and no PRs, per the API).",
-    "",
-    "Note: `gh` isn't authenticated on this machine, so this came from the unauthenticated GitHub REST API."
+    "Session:        local-4029faa14ad99f656e386b9c1b06365802cf3d2bb4f85ac55841acf2e1083d71",
+    "Duration:       17s",
+    "Messages:       6 (1 user, 4 tool calls)"
   ],
   "stderr_tail": [],
   "workdir": "/home/clawdbot/.hermes/cache/scratch/bench-work/simple-issues-on-1"
