@@ -17,7 +17,10 @@ the subprocess, and `turn_seconds`, the span from the turn's first message to it
 the profile's `state.db`. **The table uses `turn_seconds`.** Wall-clock records for the same matrix
 are kept in `bench/results/process-timed/` if you want to see how much the start-up was hiding.
 
-## The table
+## The table at `1d6ef4c` (before the pre-decision gate)
+
+The chat-explain, simple-time and code-fib planner rows below are superseded by
+[the gate section](#after-the-pre-decision-gate-4142fd9); the other rows still stand.
 
 Medians. "LLM calls" counts the model's own API calls; "planner cost" is the plugin's vendor spend per
 run, from its ledger. The model's price is not configured on this machine, so its dollars are absent —
@@ -53,8 +56,9 @@ lookups, 160.6k against 227.8k on the coding task. The coding task also made *fe
 the planner (8.5 against 10.5) and passed its tests in both arms.
 
 **The simple cases are much less embarrassing than they were.** "What time is it" cost the planner
-$0.00084 and 15.9 s of process time before; it now costs $0.0001 and 6.8 s of turn time against
-5.5 s. "How many lines in planner.py" went from $0.0011 to $0.0001. Both changes below did that.
+$0.00084 and 15.9 s of process time before; at this commit it costs $0.0001 and 6.8 s of turn time
+against 5.5 s, and after the pre-decision gate below it costs nothing at all. "How many lines in
+planner.py" went from $0.0011 to $0.0001. Both changes below did that.
 
 **Correctness was equal in every cell.** 18 of 18 planner runs produced the artifact or the answer.
 
@@ -136,9 +140,37 @@ Measured on `bench-echo`: **6.14 s, 0 input tokens, 0 output tokens, 1 tool run,
 answers the same question with one model turn and ~20k input tokens. Tokens are the only honest proof:
 a middleware-synthesised frame still increments `api_call_count` and writes an assistant row.
 
-`code-fib` is the weak row: over four runs an arm the tool count is 7–15 in *both* arms and the turn
-30–55 s, so the medians say the planner adds no work while a single pair of runs can say it adds 16 s.
-The gate allows stock × 1.5 + 3 s and stock + 2 calls, which is the model's own spread, not a claim
-about the planner. The planner's attributable cost is the decision and extraction calls — about a
-second and $0.0005 here, and one decision per conversation rather than one per frame (Hermes issues a
-new turn id for every LLM execution, which made an earlier version re-ask on every frame).
+`code-fib` is still the noisy row: over four runs an arm the tool count is 7–15 in *both* arms and
+the turn 30–55 s, so a single pair of runs can invent or hide sixteen seconds. The gate allows stock
+× 1.5 + 3 s and stock + 2 calls, which is the model's own spread, not a claim about the planner. What
+the planner used to add here — one decision per conversation, 2–6 calls a run — is gone after
+`4142fd9`; see below.
+
+## After the pre-decision gate (`4142fd9`)
+
+`_can_finish()` reads the request's own tool schemas before any vendor call. A tool qualifies only if
+its arguments come from settings (`FIXED`) or from the extractor, or if a question to the user would
+end the turn. When nothing qualifies, the turn is rendered untouched with **no decision request at
+all**. The three shapes the gate was built for were re-run on the planner arm, two runs each, against
+the same stock records (stock does not move; its records are reused).
+
+| task | stock turn (n=2) | planner turn (n=2) | Δ | LLM calls (s/p) | tool runs (s/p) | input tokens (s/p) | planner calls | spend | outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| chat-explain | 4.00 s (3.63–4.36) | 4.15 s (4.10–4.20) | +0.15 s | 1 / 1 | 0 / 0 | 17.5k / 17.5k | **0** | $0 | 2/2 answered |
+| simple-time | 6.40 s (6.14–6.66) | 7.13 s (7.12–7.14) | +0.73 s | 2 / 2 | 1 / 1 | 17.8k / 17.6k | **0** | $0 | 2/2 answered |
+| code-fib | 40.91 s (31.8–54.9) | 30.21 s (27.6–32.8) | −10.7 s | 12.5 / 8 | 12.5 / 9.5 | 22.8k / 20.4k | **0** | $0 | 2/2 tests pass |
+
+Six runs, zero decisions, zero spend. Before this commit the same three shapes bought 1, 2 and 2–6
+decisions respectively, every one of them concluding that the turn could not be synthesised; with
+`synthesise_only_echoable` on, chat-explain offers no tool at all and simple-time and code-fib need
+`terminal`'s `command`, a plain string no extractor may write. The gate now reaches that conclusion
+locally, from the schemas, before paying to hear it.
+
+`code-fib`'s −10.7 s is not a speedup claim: stock's four runs span 23 s on their own, and these two
+planner runs sit inside that spread. The claim is the removed cost — no decision is bought, the tests
+still pass, and the turn is stock's turn. `simple-issues` and `research-save` were not re-run: both
+carry an extractable multi-argument plan, so `_can_finish()` is true and their measured path is
+unchanged. Pinned by
+`test_no_decision_is_paid_when_no_tool_could_be_called_without_the_model`, with
+`test_a_canonical_call_earns_a_decision` keeping the `tool_overrides` path (a `FIXED` call) worth a
+decision.
